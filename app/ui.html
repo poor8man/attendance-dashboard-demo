@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>برنامج الحضور والانصراف</title><link rel="icon" type="image/x-icon" href="/logo.ico"><link rel="shortcut icon" href="/logo.ico">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Tahoma,"Segoe UI",Arial,sans-serif;background:#eef1f6;color:#1d2733;font-size:15px;display:flex;flex-direction:column;min-height:100vh}
+header{background:#1f3a5f;color:#fff;padding:10px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;row-gap:6px}
+header h1{font-size:clamp(13px,1.45vw,19px);margin:0;flex:1 1 260px;min-width:0;line-height:1.35;overflow-wrap:anywhere}.hlogo{height:52px;width:auto;background:#fff;border-radius:8px;padding:3px 8px}
+.badge{padding:4px 12px;border-radius:14px;font-size:13px;font-weight:bold}.demo{background:#f5a623;color:#222}.real{background:#2ecc71;color:#073}
+.layout{display:flex;align-items:flex-start;flex:1 1 auto;min-height:0}
+aside{width:235px;flex:none;background:#fff;border-left:1px solid #d5dbe5;align-self:stretch;padding-bottom:20px}
+aside .top a{display:block;padding:12px 16px;font-weight:bold;color:#1f3a5f;cursor:pointer;border-bottom:1px solid #eef1f6}
+aside .gh{background:#2f5a8a;color:#fff;padding:8px 14px;font-size:14px;font-weight:bold;margin-top:12px}
+aside a{display:block;padding:9px 18px;cursor:pointer;color:#33445a;font-size:14px;border-bottom:1px solid #f1f3f7}
+aside a:hover{background:#eef4fb}aside a.on{background:#dbe8f7;color:#1f3a5f;font-weight:bold;border-right:4px solid #1f3a5f}
+main{flex:1;padding:18px 22px;min-width:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:16px}
+.card{background:#fff;border-radius:8px;padding:14px;box-shadow:0 1px 3px #0002;border-top:4px solid #1f3a5f}
+.card b{display:block;font-size:28px;margin-top:4px}.card.g{border-color:#2ecc71}.card.r{border-color:#e74c3c}.card.o{border-color:#f5a623}.card.p{border-color:#8e6bd0}
+.box{background:#fff;border-radius:8px;padding:14px;box-shadow:0 1px 3px #0002;margin-bottom:16px}.box h3{margin:0 0 10px;font-size:16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:1100px){.grid2{grid-template-columns:1fr}}
+table{border-collapse:collapse;width:100%}th{background:#1f3a5f;color:#fff;padding:8px;font-size:13px;position:sticky;top:0}
+td{padding:7px 8px;border-bottom:1px solid #e3e8ef;text-align:center}td.nm{text-align:right}
+tr.tot td{background:#dce6f1;font-weight:bold;border-top:2px solid #1f3a5f}tr.absent td{background:#ffe3e3}tr.off td{background:#f0f0f0;color:#777}tr.single td{background:#fff5d6}tr.holiday td{background:#e6efff}tr.leave td{background:#e9f8ec}
+.scroll{max-height:460px;overflow:auto}
+.b{background:#1f3a5f;color:#fff;border:0;padding:8px 14px;border-radius:5px;cursor:pointer;font:inherit;text-decoration:none;display:inline-block}
+.b.g{background:#2a9d5c}.b.r{background:#c0392b}.b.o{background:#e08e0b}.b.x{background:#6b7a90}.b.p{background:#8e6bd0}.b.sm{padding:5px 10px;font-size:13px}.b:disabled{opacity:.5}
+input,select{font:inherit;padding:7px 9px;border:1px solid #b9c3d3;border-radius:5px;background:#fff}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:10px}
+label{font-size:13px;color:#4a5a70;display:flex;flex-direction:column;gap:3px}label.inl{flex-direction:row;align-items:center;gap:5px;font-size:14px}
+.msg{padding:10px 12px;border-radius:6px;margin:8px 0;white-space:pre-wrap;line-height:1.8}.ok{background:#dff5e6;color:#0b5a2a}.bad{background:#fde2df;color:#8a1c12}.info{background:#e5eefb}.warn{background:#fff3d1;color:#6b4a00}
+.bars{display:flex;align-items:flex-end;gap:6px;height:150px;direction:ltr}.bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:11px;height:100%}
+.bar i{display:block;width:100%;background:#2ecc71;border-radius:3px 3px 0 0}.bar u{display:block;width:100%;background:#e74c3c}
+.hide{display:none}.small{font-size:12px;color:#6b7a90}.dot{display:inline-block;width:11px;height:11px;border-radius:50%;background:#aaa;margin-left:6px;vertical-align:middle}.dot.on{background:#2ecc71}.dot.off{background:#e74c3c}.pmark{background:#fff3d1;color:#6b4a00;border-radius:4px;padding:1px 6px;font-size:11px;white-space:nowrap}
+.rephead{display:flex;align-items:center;gap:18px;border-bottom:3px solid #1f3a5f;padding-bottom:10px;margin-bottom:10px}
+.rephead img{height:84px;width:auto;flex:none;object-fit:contain}.rephead .tt{flex:1;text-align:center}.rephead h2{margin:0;font-size:21px;color:#1f3a5f}.rephead h3{margin:6px 0 2px;font-size:16px}
+.rephead .btns{display:flex;flex-direction:column;gap:6px}
+.days{display:flex;gap:10px;flex-wrap:wrap}
+.who{font-size:12px;opacity:.92;margin-left:6px}
+.unisbar{background:#eef3f8;border-bottom:1px solid #dbe3ec;padding:5px 20px;font-size:12px;color:#33475e;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.unisbar .dot{margin:0 0 0 2px}.unisbar .path{color:#6b7a90;direction:ltr;font-size:11px}
+.authwrap{position:fixed;inset:0;background:#1f3a5f;display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
+.authwrap.hide{display:none}
+.authcard{background:#fff;border-radius:14px;padding:24px 28px;width:min(430px,100%);box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.authcard h2{margin:0 0 6px;font-size:20px;color:#1f3a5f}
+.authcard p{margin:0 0 14px;font-size:13px;color:#5a6675;line-height:1.6}
+.authcard label{display:block;margin-bottom:10px;font-size:13px;color:#33445a}
+.authcard input{width:100%;padding:9px 10px;border:1px solid #cfd8e3;border-radius:8px;font-family:inherit;font-size:15px;margin-top:4px}
+.authcard .b{width:100%;margin-top:6px;padding:10px;font-size:15px}
+.authmsg{font-size:13px;margin-top:10px;min-height:18px;color:#2f5a8a}
+.authmsg.bad{color:#c0392b}
+.ver{font-size:12px;opacity:.88;background:#ffffff1f;border-radius:10px;padding:2px 9px;white-space:nowrap}
+.authver{font-size:11px;color:#7b8794;margin-top:12px;line-height:1.7;word-break:break-all;border-top:1px solid #eef1f6;padding-top:8px}
+@media(max-width:1100px){aside{width:195px}main{padding:14px 16px}}
+@media(max-width:860px){aside{width:165px}main{padding:10px 12px}header{padding:8px 12px;gap:10px}header h1{font-size:13px}.hlogo{height:42px}.cards{grid-template-columns:repeat(auto-fit,minmax(115px,1fr))}.ver{font-size:11px;padding:1px 7px}}
+#ownerfoot{flex:none;padding:10px 16px 12px;text-align:center;font-size:11px;color:#9aa5b1;letter-spacing:.4px;direction:ltr;user-select:none}
+@media print{header,aside,.noprint{display:none!important}body{background:#fff;font-size:12px;display:block;padding-bottom:9mm}main{padding:0}.layout{display:block;min-height:0}
+#ownerfoot{position:fixed;bottom:0;left:0;right:0;padding:0 0 1mm;margin:0;text-align:center;font-size:9pt;line-height:11pt;color:#555;background:#fff;z-index:9}.box{box-shadow:none;padding:0;margin:0 0 10px}.scroll{max-height:none!important;overflow:visible!important}
+th{position:static;background:#1f3a5f!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}thead{display:table-header-group}tr{break-inside:avoid}
+tr.tot td{background:#dce6f1!important;font-weight:bold;border-top:2px solid #1f3a5f!important}tr.absent td{background:#ffe3e3!important}tr.off td{background:#eee!important}tr.single td{background:#fff5d6!important}tr.holiday td{background:#e6efff!important}tr.leave td{background:#e9f8ec!important}tr td{-webkit-print-color-adjust:exact;print-color-adjust:exact}td,th{padding:4px 5px}
+.rephead img{height:70px;width:auto}
+@page{size:A4 landscape;margin:10mm 10mm 14mm 10mm;@bottom-center{content:"صفحة " counter(page) " من " counter(pages);font-family:Tahoma,Arial;font-size:10px;color:#444}}}
+.wm{display:none}
+@media print{
+.wm{display:block;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:120mm;max-width:60%;z-index:0;opacity:.07;pointer-events:none;margin:0}
+.wm img{width:100%;height:auto;display:block}
+main,.box,.rephead,.cards,.bars{position:relative;z-index:1}
+.box{background:transparent!important}
+}
+</style></head><body>
+<div class="wm" aria-hidden="true"><img src="/logo.png" alt=""></div>
+<header><img src="/logo.png" class="hlogo" alt="الشعار"><h1 id="appname">برنامج الحضور والانصراف</h1><span id="ver" class="ver noprint"></span><span id="who" class="who"></span>
+<button class="b x noprint hide" id="usersbtn" onclick="go('users')">المستخدمين والصلاحيات</button><button class="b x noprint" onclick="doLogout()">خروج</button></header>
+<div id="unisbar" class="unisbar noprint"></div>
+<div id="instbar" class="noprint"></div>
+<div class="layout">
+<aside id="side"></aside>
+<main id="main"></main>
+</div>
+<div id="ownerfoot" dir="ltr"></div>
+<div id="auth" class="authwrap hide"></div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const api=async(p,body)=>{const r=await fetch(p,body===undefined?{}:{method:"POST",body:JSON.stringify(body)});
+ const j=await r.json().catch(()=>({}));
+ if(r.status===401&&p!="/api/login"&&p!="/api/setup"&&p!="/api/auth/state"){try{authCard("login","لازم تسجيل الدخول")}catch(e){}}
+ if(!r.ok)throw new Error(j.error||"خطأ");return j};
+const DAYS=["الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت","الأحد"];
+const MONTHS=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+let ST={},DEPTS=[],SHIFTS=[],TDS=[],EMPS=[],DEVS=[];
+const MENU=[["top",[["dash","لوحة المتابعة"],["rep","التقارير"],["punches","تعديل البصمات"],["tpl","قوالب التقارير"],["deliver","تسليم التقارير"]]],
+ ["قاعدة البيانات",[["mdb","قراءة من قاعدة UNIS (Access)"],["db:import","استيراد حركات الموظفين"],["db:export","تصدير حركات الموظفين"],["db:backup","نسخة احتياطية / استعادة"]]],
+ ["الماكينة",[["dev","الماكينات وتحميل الحركات"],["dev:props","خصائص الماكينة"],["autopull","السحب التلقائي"],["clock","وقت الماكينات"]]],
+ ["البيانات الرئيسية",[["dept","الإدارات"],["emp","الموظفين"],["enroll","بصمات الموظفين (إصبع/وجه/كارت)"]]],
+ ["تعريف الورديات",[["times","تعريف المواعيد"],["shifts","تعريف الورديات"],["assign","تحديد ورديات الموظفين"],["roster","الورديات المتغيرة (دورات)"],["policy","السياسة العامة"],["rules","قواعد الخصم والإضافي"]]],
+ ["المأموريات والإذون",[["mission","المأموريات"],["perm","الإذون"]]],
+ ["العطلات والإجازات",[["holidays","العطلات الرسمية"],["leaves","إجازات الموظفين"],["lvbal","أرصدة الإجازات"]]],
+ ["النظام",[["users","المستخدمين والصلاحيات"],["syslog","سجل النظام"]]]];
+function drawSide(cur){$("side").innerHTML=MENU.map(([g,items])=>(g=="top"?'<div class="top">':`<div class="gh">${g}</div><div>`)+items.map(([k,t])=>`<a class="${k==cur?"on":""}" onclick="go('${k}')">${t}</a>`).join("")+"</div>").join("")}
+const PAGES={dash:pDash,rep:pRep,dev:pDev,emp:pEmp,enroll:pEnroll,dept:pDept,times:pTimes,shifts:pShifts,assign:pAssign,policy:pPolicy,rules:pRules,db:pDb,mdb:pMdb,users:pUsers,punches:pPunch,holidays:pHol,leaves:pLeave,autopull:pAutoPull,clock:pClock,tpl:pTpl,deliver:pDeliver,syslog:pSysLog,mission:pMission,perm:pPerm,roster:pRoster,lvbal:pLvBal};
+const V7D=["الوردية","مأمورية (دقيقة)","إذن (دقيقة)"],V7S=["أيام المأمورية","دقائق المأمورية","مرات الإذن","دقائق الإذن"];
+const TPL_COLS_DEPT=["م","الإدارة","عدد الموظفين","أيام الحضور","أيام الغياب","مرات التأخير","دقائق التأخير","مرات الانصراف المبكر","نسبة الحضور %","أيام المأمورية"];
+const TPL_COLS={daily:["م","رقم الموظف","الاسم","الإدارة","الحالة","الحضور","الانصراف","التحقق","التأخير (دقيقة)","انصراف مبكر (دقيقة)","إضافي (دقيقة)","ساعات العمل","خصم (دقيقة)"].concat(V7D),
+ monthly:["م","رقم الموظف","الاسم","الإدارة","أيام الحضور","أيام الغياب","مرات التأخير","دقائق التأخير","مرات الانصراف المبكر","دقائق الانصراف المبكر","دقائق الإضافي","بصمة واحدة","ساعات العمل","نسبة الحضور %","خصم (دقيقة)","خصم (يوم)","إضافي معتمد (دقيقة)","إضافي (يوم)"].concat(V7S),
+ half:["م","رقم الموظف","الاسم","الإدارة","أيام الحضور","أيام الغياب","مرات التأخير","دقائق التأخير","مرات الانصراف المبكر","دقائق الانصراف المبكر","دقائق الإضافي","بصمة واحدة","ساعات العمل","نسبة الحضور %","خصم (دقيقة)","خصم (يوم)","إضافي معتمد (دقيقة)","إضافي (يوم)"].concat(V7S),
+ year:["م","رقم الموظف","الاسم","الإدارة","أيام الحضور","أيام الغياب","مرات التأخير","دقائق التأخير","مرات الانصراف المبكر","دقائق الانصراف المبكر","دقائق الإضافي","بصمة واحدة","ساعات العمل","نسبة الحضور %","خصم (دقيقة)","خصم (يوم)","إضافي معتمد (دقيقة)","إضافي (يوم)"].concat(V7S)};
+async function go(k){const [pg,sub]=k.split(":");drawSide(k);$("main").innerHTML='<div class="msg info">جاري التحميل...</div>';
+ try{await refreshLists();await PAGES[pg](sub,...(go.args||[]));}catch(e){$("main").innerHTML=`<div class="msg bad">${esc(e.message)}</div>`}go.args=null;
+ if(sub){const el=$("sec-"+sub);if(el)el.scrollIntoView()}}
+async function refreshLists(){[DEPTS,SHIFTS,TDS]=await Promise.all([api("/api/departments"),api("/api/shifts"),api("/api/timedefs")])}
+async function loadState(){ST=await api("/api/state");
+ const of_=$("ownerfoot");if(of_)of_.textContent=ST.owner||"";
+ if(ST.app_name){document.title=ST.app_name+(ST.version?" — إصدار "+ST.version:"");const an=$("appname");if(an)an.textContent=ST.app_name}
+ const vv=$("ver");if(vv)vv.textContent=ST.version?("إصدار "+ST.version):"";if(vv)vv.title=ST.root?("المجلد: "+ST.root):"";
+ const ib=$("instbar");if(ib){const o=ST.other_instances||[];
+  ib.innerHTML=o.length?`<div class="msg warn" style="margin:0;border-radius:0"><b>فيه نسخة تانية من البرنامج شغالة على الجهاز ده من مجلد تاني.</b> انت دلوقتي على النسخة ${esc(ST.version||"")} من المجلد <span dir="ltr">${esc(ST.root||"")}</span>${o.map(x=>` — والنسخة التانية إصدار ${esc(x.version||"؟")}${x.root?` من <span dir="ltr">${esc(x.root)}</span>`:""} على المنفذ ${esc(String(x.port))}`).join("")}. اقفل نافذة النسخة القديمة (النافذة السودا) عشان متتلخبطش بينهم.</div>`:"";}
+ loadUnis()}
+const M=(id,ok,t)=>{$(id).innerHTML=t?`<div class="msg ${ok===true?"ok":ok===false?"bad":ok||"info"}">${esc(t)}</div>`:""};
+let SRCS=[];
+async function loadSrcs(){try{SRCS=await api("/api/sources")}catch(e){SRCS=[]}return SRCS}
+const srcOpts=(list,sel,all)=>(all?`<option value="">${all}</option>`:"")+(list||[]).map(s=>`<option value="${esc(s.source)}" ${s.source===sel?"selected":""}>${esc(s.source)} (${s.n})</option>`).join("");
+const deptOpts=(sel,all)=>(all?`<option value="">${all}</option>`:"")+DEPTS.map(d=>`<option value="${d.id}" ${sel==d.id?"selected":""}>${esc(d.name)}</option>`).join("");
+const shiftOpts=(sel,none)=>(none?`<option value="">${none}</option>`:"")+SHIFTS.map(d=>`<option value="${d.id}" ${sel==d.id?"selected":""}>${esc(d.name)}</option>`).join("");
+const wrapT=(h,rows,cls)=>`<div class="scroll"><table><thead><tr>${h.map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>`;
+// ================= شريط حالة UNIS (تحديث تلقائي)
+let UNIS=null;
+async function loadUnis(){const el=$("unisbar");if(!el)return;
+ let s;try{s=await api("/api/mdb/status")}catch(e){el.innerHTML='<span class="dot off"></span><span>UNIS: تعذر قراءة حالة المزامنة</span>';return}
+ UNIS=s;const st=s.state||{};let cls="",txt="";
+ if(!s.configured){txt="UNIS: مفيش ملف متسجل. اربطه مرة واحدة من (قاعدة البيانات > قراءة من قاعدة UNIS) وبعد كده هيتحدث لوحده.";}
+ else if(st.error){cls="off";txt="UNIS: آخر سحب فشل — "+st.error+(st.ok_at?" | آخر سحب ناجح: "+st.ok_at:"");}
+ else if(st.ok_at){cls="on";txt="UNIS: آخر سحب تلقائي "+st.ok_at+" — "+(st.added?("+"+st.added+" حركة جديدة"):"مفيش حركات جديدة")+(st.skipped=="unchanged"?" | الملف متغيرش":"");}
+ else{txt="UNIS: مستني أول فحص للملف...";}
+ el.innerHTML=`<span class="dot ${cls}"></span><span>${esc(txt)}</span>${s.path?`<span class="path">${esc(s.path)}</span>`:""}`+
+  (isAdm()?`<button class="b sm x" onclick="unisNow()">سحب الآن</button>`:"");
+}
+async function unisNow(){const el=$("unisbar");if(el)el.innerHTML='<span class="dot"></span><span>جاري السحب من UNIS... (الملف الكبير ممكن ياخد دقيقة)</span>';
+ try{const r=await api("/api/mdb/now",{});await loadUnis();if(r&&r.ok===false&&el)el.insertAdjacentHTML("beforeend",`<span class="bad" style="padding:2px 8px;border-radius:4px">${esc(r.error||"")}</span>`);}
+ catch(e){await loadUnis()}}
+setInterval(()=>{if(ME)loadUnis()},60000);
+// ================= dashboard
+async function pDash(_,date,dept){dept=dept==null?(window._dd||""):dept;window._dd=dept;const q=[date?"date="+date:"",dept?"dept="+dept:""].filter(x=>x).join("&");
+ const d=await api("/api/dashboard"+(q?"?"+q:""));const el=$("main");
+ const filt=`<div class="row noprint"><label>اليوم المعروض<input type="date" id="dd" value="${d.date||ST.today}" onchange="pDash(0,this.value,$('dp').value)"></label><label>الإدارة<select id="dp" onchange="pDash(0,$('dd').value,this.value)"><option value="">كل الإدارات</option>${deptOpts(dept)}<option value="none" ${dept=="none"?"selected":""}>بدون إدارة</option></select></label></div>`;
+ const deptBox=`<div class="box"><h3>الموظفين حسب الإدارة</h3>${wrapT(["الإدارة","عدد الموظفين","حاضر","غائب","متأخر"],d.dept_stats.map(x=>`<tr><td class="nm">${esc(x.name)}</td><td>${x.employees}</td><td>${x.present}</td><td>${x.absent}</td><td>${x.late}</td></tr>`).join("")||'<tr><td colspan="5" class="small">لا توجد إدارات. أضفها من (البيانات الرئيسية > الإدارات).</td></tr>')}</div>`;
+ const devBox=`<div class="box"><h3>حالة الماكينات</h3><div id="devstat" class="small">جاري فحص الماكينات...</div></div>`;
+ if(d.empty){el.innerHTML=filt+`<div class="cards"><div class="card"><span>الموظفين</span><b>${d.employees}</b></div><div class="card"><span>الماكينات</span><b>${d.devices}</b></div></div><div class="grid2">${devBox}${deptBox}</div><div class="box"><h3>مفيش حركات لسه</h3><p>روح لصفحة <b>الماكينات</b>، جرّب الاتصال بكل ماكينة وبعدين اضغط <b>سحب</b>، أو استورد ملف حركات من <b>قاعدة البيانات</b>.</p></div>`+lanBox();devStatus();return}
+ const mx=Math.max(1,...d.series.map(s=>s.present+s.absent));
+ const bars=d.series.map(s=>`<div class="bar" title="${s.date}"><span>${s.present}</span><i style="height:${s.present/mx*110}px"></i><u style="height:${s.absent/mx*110}px"></u><span class="small">${s.date.slice(8)}</span></div>`).join("");
+ el.innerHTML=filt+`<div class="small" style="margin-bottom:8px">آخر حركة مسحوبة: ${d.last} | عدد الحركات: ${d.punches}</div>
+ <div class="cards"><div class="card"><span>الموظفين</span><b>${d.employees}</b></div><div class="card g"><span>حاضر</span><b>${d.present}</b></div><div class="card r"><span>غائب</span><b>${d.absent}</b></div><div class="card o"><span>متأخر</span><b>${d.late}</b></div><div class="card p"><span>انصراف مبكر</span><b>${d.early}</b></div><div class="card"><span>الماكينات</span><b>${d.devices}</b></div></div>
+ <div class="grid2">${devBox}${deptBox}</div>
+ <div class="box"><h3>الحضور والغياب آخر 14 يوم (أخضر = حاضر، أحمر = غائب، أيام العمل فقط)</h3><div class="bars">${bars}</div></div>
+ <div class="box"><h3>حركات اليوم ${d.date} (${DAYS[(new Date(d.date).getDay()+6)%7]})</h3>${wrapT(["رقم","الاسم","الإدارة","الحالة","الحضور","الانصراف","التحقق","تأخير (د)","مبكر (د)",""],d.rows.map(r=>`<tr class="${r.kind}"><td>${esc(r.id)}</td><td class="nm">${esc(r.name)}</td><td>${esc(r.dept)}</td><td>${esc(r.status)}</td><td>${r.in}</td><td>${r.out}</td><td>${esc(r.verify||"—")}</td><td>${r.late}</td><td>${r.early}</td><td class="noprint">${isAdm()?`<button class="b sm x" onclick="goPunch('${esc(r.id)}','${d.date}')">تعديل</button>`:""}</td></tr>`).join(""))}</div>
+ <div class="box"><h3>آخر البصمات المسحوبة</h3>${wrapT(["الوقت","رقم","الاسم","التحقق","المصدر"],d.recent.map(r=>`<tr><td>${r.ts}</td><td>${esc(r.user_id)}</td><td class="nm">${esc(r.name)}</td><td>${esc(r.v||"غير معروف")}</td><td>${esc(r.src||"غير معروف")}</td></tr>`).join(""))}</div>`+lanBox();devStatus()}
+function lanBox(){const on=!!ST.lan_on;const adm=isAdm();
+ const warn=`<div class="msg warn"><b>الاتصال على الشبكة الداخلية غير مشفّر (HTTP).</b> أي جهاز على نفس الشبكة يقدر يشوف البيانات وهي ماشية على الشبكة، وكلمة المرور كمان بتمشي غير مشفّرة. شغّله على شبكة المكتب بس، وماتفتحوش على الإنترنت ولا على شبكة عامة (كافيه/فندق/مطار).</div>`;
+ const addr = on ? (ST.lan_url?`<div class="row"><input id="lanurl" dir="ltr" readonly value="${esc(ST.lan_url)}" style="min-width:250px"><button class="b o" onclick="copyLan()">نسخ العنوان</button></div><div class="msg info">الوصول مفتوح دلوقتي. لو مش محتاجه اقفله من نفس الخيار.</div><div id="lanmsg"></div>`:`<p class="small">الوصول من الشبكة متشغّل، بس مفيش عنوان شبكة ظاهر دلوقتي (الجهاز مش متصل بشبكة).</p>`) : `<p class="small">البرنامج شغال على الجهاز ده بس (127.0.0.1) زي الأول.</p>`;
+ if(adm)setTimeout(fwLoad,120);
+ return `<div class="box noprint"><h3>الوصول من أجهزة الشبكة</h3>${warn}
+ <div class="row"><label class="inl"><input type="checkbox" id="lanon" ${on?"checked":""} ${adm?"":"disabled"} onchange="toggleLan(this.checked)"> تشغيل الوصول من أجهزة الشبكة</label></div>${addr}<div id="lanstat"></div>
+ ${adm?'<div id="fwbox"></div>':'<p class="small">فتح المنفذ في جدار الحماية بيتظبط من حساب المدير.</p>'}</div>`}
+async function fwLoad(){const b=$("fwbox");if(!b)return;
+ try{const f=await api("/api/lan/fw");
+ b.innerHTML=`<hr><h4 style="margin:8px 0">فتح المنفذ في جدار الحماية (مرة واحدة)</h4>
+ <p class="small">البرنامج مابيفتحش المنفذ لوحده ومابيلمسش جدار الحماية. اضغط الزرار يكتب لك ملفين في فولدر البرنامج: دوس على ملف الفتح مرة واحدة واختار (نعم) لصلاحية المدير، وهو بيشيل القاعدة القديمة ويضيف القاعدة الصح.</p>
+ <p class="small">القاعدة: المنفذ <b dir="ltr">${f.port}</b> - بروفايل <b>Private</b> بس - ومن الشبكة <b dir="ltr">${esc(f.cidr)}</b> بس.</p>
+ <div class="row"><button class="b g" onclick="fwMake()">اعمل ملفات جدار الحماية</button></div><div id="fwmsg"></div>
+ <p class="small">أو انسخ الأمر ده وشغّله في Command Prompt كمسؤول:</p>
+ <textarea id="fwadd" dir="ltr" readonly rows="3" style="width:100%;font-size:12px">${esc(f.add)}</textarea>
+ <div class="row"><button class="b o" onclick="copyEl('fwadd')">نسخ أمر الفتح</button><button class="b o" onclick="copyEl('fwdelold')">نسخ أمر حذف القاعدة القديمة</button></div>
+ <textarea id="fwdelold" dir="ltr" readonly rows="1" style="width:100%;font-size:12px">${esc(f.del_old)}</textarea>
+ <p class="small">مهم: لو شبكة المكتب عند ويندوز معلمة <b>Public</b> مش <b>Private</b>، القاعدة مش هتشتغل. غيّرها من: الإعدادات > الشبكة والإنترنت > خصائص الشبكة > Private.</p>`}
+ catch(e){b.innerHTML=`<div class="msg bad">${esc(e.message)}</div>`}}
+async function fwMake(){try{const r=await api("/api/lan/fw/make",{});M("fwmsg",true,r.message)}catch(e){M("fwmsg",false,e.message)}}
+function copyEl(id){const i=$(id);if(!i)return;try{i.select();navigator.clipboard.writeText(i.value)}catch(e){try{document.execCommand("copy")}catch(e2){}}M("fwmsg",true,"تم النسخ")}
+function copyLan(){const i=$("lanurl");if(!i)return;try{i.select();navigator.clipboard.writeText(i.value)}catch(e){try{document.execCommand("copy")}catch(e2){}}M("lanmsg",true,"تم نسخ العنوان: "+i.value)}
+async function toggleLan(on){const el0=$("lanstat");if(el0)el0.innerHTML='<div class="msg info">جاري التطبيق...</div>';
+ try{const r=await api("/api/lan/toggle",{on});let done=false;
+  for(let i=0;i<25;i++){await new Promise(x=>setTimeout(x,400));try{const s=await api("/api/state");if(((s.bind=="0.0.0.0")==on)){ST=s;done=true;break}}catch(e){}}
+  await pDash(0);const el=$("lanstat");if(el)el.innerHTML=`<div class="msg ${done?"ok":"warn"}">${esc(r.message)}${done?"":" (لسه بيطبق - استنى لحظة وحدّث الصفحة)"}</div>`}
+ catch(e){const el=$("lanstat");if(el)el.innerHTML=`<div class="msg bad">${esc(e.message)}</div>`}}
+async function devStatus(){const [d,s]=await Promise.all([api("/api/devices"),api("/api/devices/status")]);const el=$("devstat");if(!el)return;
+ el.innerHTML=`<table><thead><tr><th>الماكينة</th><th>النوع</th><th>العنوان</th><th>الحالة</th></tr></thead><tbody>${d.map((x,i)=>{const st=s.find(y=>y.id==x.id)||{};return `<tr><td class="nm">${esc(x.name)}</td><td>${x.kind=="virdi"?"Virdi":"ZKTeco"}</td><td dir="ltr">${esc(x.ip)}:${x.port}</td><td><span class="dot ${st.ok?"on":"off"}"></span>${st.ok?esc(st.message.length>40?"متصل":st.message):"غير متصل"}</td></tr>`}).join("")}</tbody></table>`}
+// ================= reports
+let REP=null;
+async function pRep(_,type,dept){const srcs=await loadSrcs();const y=new Date().getFullYear();const yrs=[y,y-1,y-2].map(v=>`<option>${v}</option>`).join("");
+ $("main").innerHTML=`<div class="box noprint"><div class="row"><label>نوع التقرير<select id="rt" onchange="repUI()"><option value="daily">يومي</option><option value="monthly" selected>شهري</option><option value="half">نصف سنوي</option><option value="yearly">سنوي</option></select></label>
+ <label id="l-date">اليوم<input type="date" id="rd"></label><label id="l-month">الشهر<select id="rm">${MONTHS.map((m,i)=>`<option value="${i+1}">${m}</option>`).join("")}</select></label>
+ <label id="l-half">النصف<select id="rh"><option value="1">الأول (يناير - يونيو)</option><option value="2">الثاني (يوليو - ديسمبر)</option></select></label>
+ <label id="l-year">السنة<select id="ry">${yrs}</select></label>
+ <label>الإدارة<select id="rdept"><option value="">كل الإدارات</option>${deptOpts("")}<option value="none">بدون إدارة</option></select></label>
+ <label>المصدر<select id="rsrc">${srcOpts(srcs,"","كل المصادر (مع بعض)")}</select></label>
+ <label>نوع التحقق<select id="rver"><option value="">الكل</option>${(ST.verifies||["إصبع","وجه","كارت","باسورد","غير معروف"]).map(v=>`<option>${esc(v)}</option>`).join("")}</select></label>
+ <button class="b" onclick="runRep()">عرض التقرير</button></div></div><div id="repout"></div>`;
+ $("rd").value=ST.today;$("rm").value=new Date().getMonth()+1;if(type)$("rt").value=type;if(dept)$("rdept").value=dept;repUI();runRep()}
+function repUI(){const t=$("rt").value;$("l-date").classList.toggle("hide",t!="daily");$("l-month").classList.toggle("hide",t!="monthly");$("l-half").classList.toggle("hide",t!="half");$("l-year").classList.toggle("hide",t=="daily")}
+function qs(){const t=$("rt").value;let q="type="+t;if(t=="daily")q+="&date="+$("rd").value;else{q+="&year="+$("ry").value;if(t=="monthly")q+="&month="+$("rm").value;if(t=="half")q+="&half="+$("rh").value}const d=$("rdept").value;if(d)q+="&dept="+d;const s=$("rsrc")?$("rsrc").value:"";if(s)q+="&source="+encodeURIComponent(s);const vv=$("rver")?$("rver").value:"";if(vv)q+="&verify="+encodeURIComponent(vv);return q}
+const TN={daily:"اليومي",monthly:"الشهري",half:"النصف سنوي",yearly:"السنوي"};
+async function runRep(){$("repout").innerHTML='<div class="msg info">جاري الحساب...</div>';try{REP=await api("/api/report?"+qs());const r=REP,t=r.totals,n=TN[r.kind];const now=new Date().toLocaleString("ar-EG");
+ const vsum=(r.kind!="daily"&&r.vbreak_rows&&r.vbreak_rows.length)?`<h3 style="margin-top:16px">نوع التحقق (عدد البصمات)</h3><div class="small">من الحركات نفسها: كل بصمة اتحسبت بنوع التحقق اللي الماكينة بعتته. اللي ملهوش نوع = غير معروف.</div>`+wrapT(r.vbreak_columns,[...r.vbreak_rows,r.vbreak_total].map((row,i)=>`<tr class="${i==r.vbreak_rows.length?"tot":""}">${row.map((v,j)=>`<td class="${["الاسم","الإدارة"].includes(r.vbreak_columns[j])?"nm":""}">${esc(v)}</td>`).join("")}</tr>`).join("")):"";
+ const dsum=r.dept_rows.length>1||(!r.dept&&r.dept_rows.length)?`<h3 style="margin-top:16px">ملخص الإدارات</h3>`+wrapT(r.dept_columns,r.dept_rows.map(row=>`<tr>${row.map((v,j)=>`<td class="${r.dept_columns[j]=="الإدارة"?"nm":""}">${esc(v)}</td>`).join("")}</tr>`).join("")):"";
+ $("repout").innerHTML=`<div class="box"><div class="rephead"><img src="/logo.png" alt=""><div class="tt"><h2>المؤسسة</h2><h3>${esc(r.title)}</h3><div class="small">الفترة: من ${r.from} إلى ${r.to} &nbsp;|&nbsp; تاريخ الطباعة: ${now}</div></div>
+ <div class="btns noprint"><button class="b x" onclick="window.print()">🖨 طباعة التقرير ${n}</button><button class="b g" onclick="location.href='/export.xlsx?'+qs()">تصدير Excel ${n}</button></div></div>
+ <div class="row small"><span>الموظفين: ${t.employees}</span><span>| أيام حضور: ${t.present}</span><span>| أيام غياب: ${t.absent}</span><span>| عطلات رسمية: ${t.holiday_days||0} يوم${t.holiday_name?" ("+esc(t.holiday_name)+")":""}</span><span>| أيام إجازة: ${t.leave_days||0} يوم</span><span>| مرات تأخير: ${t.late}</span><span>| انصراف مبكر: ${t.early}</span></div>
+ ${wrapT(r.columns,r.rows.map((row,i)=>`<tr class="${r.kinds[i]||""}">${row.map((v,j)=>`<td class="${["الاسم","الإدارة"].includes(r.columns[j])?"nm":""}">${esc(v)}</td>`).join("")}</tr>`).join("")+(r.total_row?`<tr class="tot">${r.total_row.map((v,j)=>`<td class="${["الاسم","الإدارة"].includes(r.columns[j])?"nm":""}">${esc(v)}</td>`).join("")}</tr>`:""))}
+ ${r.rules_active?"":`<div class="small" style="margin-top:8px">عمود الخصم والإضافي المعتمد أصفار لأن مفيش قواعد مظبوطة. ظبطها من (تعريف الورديات > قواعد الخصم والإضافي).</div>`}${vsum}${dsum}</div>`}catch(e){$("repout").innerHTML=`<div class="msg bad">${esc(e.message)}</div>`}}
+// ================= holidays & leaves
+async function pHol(){const r=await api("/api/holidays");const y=new Date().getFullYear();
+ $("main").innerHTML=`<div class="box" id="sec-holidays"><h3>العطلات الرسمية</h3>
+ <p class="small">الأيام دي بتتطبق على كل الموظفين. اليوم اللي فيه عطلة رسمية مابيتحسبش غياب، وبيتشال من أيام الغياب ومن مقام نسبة الحضور في التقارير اليومي والشهري والنصف سنوي والسنوي، وفي الطباعة وتصدير Excel، وبيظهر في التقارير باسم <b>عطلة رسمية</b>. لو الموظف بصم في يوم عطلة بيتحسب حاضر عادي.</p>
+ <div class="row noprint"><label>التاريخ<input type="date" id="hd" value="${ST.today}"></label><label style="flex:1;min-width:240px">اسم العطلة<input id="hn" style="width:100%" placeholder="مثال: عيد الفطر"></label><label class="inl"><input type="checkbox" id="hr"> تتكرر كل سنة بنفس اليوم</label><button class="b g" onclick="saveHol()">إضافة العطلة</button></div><div id="hmsg"></div>
+ ${wrapT(["التاريخ","اليوم","اسم العطلة","تتكرر",""],r.rows.map(x=>`<tr class="holiday"><td dir="ltr">${esc(x.date)}</td><td>${DAYS[(new Date(x.date+"T00:00:00").getDay()+6)%7]||""}</td><td class="nm">${esc(x.name)}</td><td>${x.recurring?"كل سنة":"مرة واحدة"}</td><td class="noprint"><button class="b sm r" onclick="delHol(${x.id})">حذف</button></td></tr>`).join("")||'<tr><td colspan="5" class="small">لا توجد عطلات مسجلة.</td></tr>')}
+ <p class="small">القائمة اللي جاية مع البرنامج (${y}) مبنية على إعلان العطلات الرسمية في مصر. عطلات رمضان وعيد الفطر وعيد الأضحى والمولد النبوي بتتعلن رسميًا قبلها بمدة قصيرة، فالتواريخ دي <b>تقديرية</b> - راجعها من الإعلان الرسمي وعدّلها من هنا.</p></div>`}
+async function saveHol(){const d=$("hd").value,n=$("hn").value.trim();if(!d){M("hmsg",false,"اختار التاريخ");return}if(!n){M("hmsg",false,"اكتب اسم العطلة");return}
+ try{const r=await api("/api/holidays/save",{date:d,name:n,recurring:$("hr").checked?1:0});await pHol();M("hmsg",true,r.message)}catch(e){M("hmsg",false,e.message)}}
+async function delHol(id){if(!confirm("هتحذف العطلة دي؟ اليوم هيرجع يتحسب عادي (غياب لو مفيش بصمة)."))return;
+ try{await api("/api/holidays/delete",{id});pHol()}catch(e){M("hmsg",false,e.message)}}
+async function pLeave(){const r=await api("/api/leaves");const emps=await api("/api/employees");
+ $("main").innerHTML=`<div class="box" id="sec-leaves"><h3>إجازات الموظفين</h3>
+ <p class="small">سجّل إجازة الموظف (سنوي / مرضي / عارضة / بدون أجر). أيام الإجازة مابتتحسبش غياب، وبتتشال من أيام الغياب ومن مقام نسبة الحضور، وبتظهر في التقارير باسم <b>إجازة (النوع)</b>. لو الموظف بصم في يوم إجازة بيتحسب حاضر عادي.</p>
+ <div class="row noprint"><label style="min-width:260px">الموظف<select id="le" style="min-width:250px"><option value="">اختار الموظف</option>${emps.map(e=>`<option value="${esc(e.user_id)}">${esc(e.user_id)} - ${esc(e.name)}</option>`).join("")}</select></label><label>النوع<select id="lk">${r.kinds.map(k=>`<option>${esc(k)}</option>`).join("")}</select></label><label>من<input type="date" id="l1" value="${ST.today}"></label><label>إلى<input type="date" id="l2" value="${ST.today}"></label><label style="flex:1;min-width:180px">ملاحظة<input id="ln" style="width:100%"></label><button class="b g" onclick="saveLv()">تسجيل الإجازة</button></div><div id="lmsg"></div>
+ ${wrapT(["الموظف","الإدارة","النوع","من","إلى","الأيام","ملاحظة",""],r.rows.map(x=>`<tr class="leave"><td class="nm">${esc(x.user_id)} - ${esc(x.name)}</td><td>${esc(x.dept)}</td><td>${esc(x.kind)}</td><td dir="ltr">${esc(x.d1)}</td><td dir="ltr">${esc(x.d2)}</td><td>${lvDays(x.d1,x.d2)}</td><td>${esc(x.note||"")}</td><td class="noprint"><button class="b sm r" onclick="delLv(${x.id})">حذف</button></td></tr>`).join("")||'<tr><td colspan="8" class="small">لا توجد إجازات مسجلة.</td></tr>')}</div>`}
+function lvDays(a,b){try{return Math.round((new Date(b+"T00:00:00")-new Date(a+"T00:00:00"))/86400000)+1}catch(e){return ""}}
+async function saveLv(){const u=$("le").value,d1=$("l1").value,d2=$("l2").value;if(!u){M("lmsg",false,"اختار الموظف");return}if(!d1||!d2){M("lmsg",false,"حدد من وإلى");return}if(d2<d1){M("lmsg",false,"تاريخ النهاية قبل البداية");return}
+ try{const r=await api("/api/leaves/save",{user_id:u,kind:$("lk").value,d1,d2,note:$("ln").value});await pLeave();M("lmsg",true,r.message)}catch(e){M("lmsg",false,e.message)}}
+async function delLv(id){if(!confirm("هتحذف الإجازة دي؟"))return;try{await api("/api/leaves/delete",{id});pLeave()}catch(e){M("lmsg",false,e.message)}}
+// ================= devices
+async function pDev(sub){DEVS=await api("/api/devices");const el=$("main");
+ el.innerHTML=`<div class="box"><h3>الماكينات وتحميل الحركات من الماكينة للبرنامج</h3><div class="row noprint"><button class="b g" onclick="editDev()">+ إضافة ماكينة</button><button class="b o" onclick="pull('all')">تحميل الحركات من كل الماكينات</button><button class="b x" onclick="pull('all',1)">استيراد الموظفين من الماكينات</button></div>
+ <div id="devmsg"></div><table><thead><tr><th>الاسم</th><th>النوع</th><th>عنوان IP</th><th>المنفذ</th><th>الحالة</th><th>آخر سحب</th><th>بصمات</th><th>آخر نتيجة</th><th class="noprint"></th></tr></thead><tbody>
+ ${DEVS.map(d=>`<tr><td class="nm">${esc(d.name)}</td><td>${d.kind=="virdi"?"Virdi":"ZKTeco"}</td><td dir="ltr">${esc(d.ip)}</td><td>${d.port}</td><td id="st${d.id}" class="small">...</td><td>${esc(d.last_pull||"-")}</td><td>${d.punches||0}</td><td class="nm small">${esc(d.last_status||"")}</td>
+ <td style="white-space:nowrap" class="noprint"><button class="b sm" onclick="testDev(${d.id})">اختبار الاتصال</button> ${d.kind=="virdi"?`<button class="b sm o" onclick="go('db:import')">استيراد ملف</button>`:`<button class="b sm g" onclick="pull(${d.id})">سحب الحركات</button> <button class="b sm p" onclick="pushUI(${d.id})">تحميل الموظفين على الماكينة</button>`} <button class="b sm x" onclick="editDev(${d.id})">خصائص</button> <button class="b sm r" onclick="delDev(${d.id})">حذف</button></td></tr>`).join("")}</tbody></table>
+ <p class="small">العناوين هنا تجريبية، غيّرها لعناوين ماكيناتك الحقيقية. ZKTeco: بروتوكول ZK على المنفذ 4370 وكلمة السر الافتراضية 0. Virdi: السحب المباشر غير مدعوم، الحركات بتتسحب من ملف (شوف النوع في خصائص الماكينة).</p></div><div class="box hide" id="form"></div>`;
+ api("/api/devices/status").then(s=>s.forEach(x=>{const e=$("st"+x.id);if(e)e.innerHTML=`<span class="dot ${x.ok?"on":"off"}"></span>${x.ok?"متصل":"غير متصل"}`}));
+ if(sub=="props"&&DEVS.length)editDev(DEVS[0].id)}
+function editDev(id){const d=DEVS.find(x=>x.id==id)||{name:"",ip:"10.0.0.",port:4370,password:0,kind:"zk",note:""};const f=$("form");f.classList.remove("hide");
+ f.innerHTML=`<h3 id="sec-props">${id?"خصائص الماكينة":"ماكينة جديدة"}</h3><div class="row"><label>نوع الماكينة<select id="fk" onchange="kindHint()"><option value="zk" ${d.kind!="virdi"?"selected":""}>ZKTeco (سحب مباشر بروتوكول ZK)</option><option value="virdi" ${d.kind=="virdi"?"selected":""}>Virdi / UNIS (استيراد من ملف)</option></select></label><label>الاسم<input id="fn" value="${esc(d.name)}"></label><label>عنوان IP<input id="fi" dir="ltr" value="${esc(d.ip)}"></label><label>المنفذ<input id="fp" type="number" value="${d.port}" style="width:90px"></label><label>كلمة السر (Comm Key)<input id="fw" type="number" value="${d.password}" style="width:110px"></label></div>
+ <div class="row"><label style="flex:1">ملاحظات<input id="fo" value="${esc(d.note||"")}" style="width:100%"></label></div><div id="khint"></div>
+ ${id?`<table style="max-width:700px"><tr><th>الموديل</th><th>السيريال</th><th>الإصدار</th><th>المستخدمين</th><th>الحركات</th><th>آخر قراءة</th></tr><tr><td>${esc(d.model||"-")}</td><td>${esc(d.serial||"-")}</td><td>${esc(d.firmware||"-")}</td><td>${esc(d.users_count||"-")}</td><td>${esc(d.records_count||"-")}</td><td>${esc(d.info_at||"-")}</td></tr></table>`:""}
+ <div class="row" style="margin-top:10px"><button class="b g" onclick="saveDev(${id||0})">حفظ</button>${id?`<button class="b o" onclick="readProps(${id})">قراءة الخصائص من الماكينة</button>`:""}<button class="b" onclick="testForm()">اختبار الاتصال بالبيانات دي</button><button class="b x" onclick="$('form').classList.add('hide')">إغلاق</button></div><div id="fmsg"></div>`;kindHint();f.scrollIntoView()}
+function kindHint(){const v=$("fk").value;$("khint").innerHTML=v=="virdi"?'<div class="msg warn">ماكينات Virdi (زي AC-7000) بتتصل بسيرفر UNIS على المنفذ 9870 بنظام خاص بالشركة، فالسحب المباشر منها غير مدعوم هنا. الاختبار هيفحص الشبكة بس. استورد الحركات من ملف التصدير في (قاعدة البيانات > استيراد حركات الموظفين).</div>':""}
+const formData=id=>({id:id||undefined,kind:$("fk").value,name:$("fn").value,ip:$("fi").value,port:$("fp").value,password:$("fw").value,note:$("fo").value});
+async function saveDev(id){try{await api("/api/devices",formData(id));pDev()}catch(e){M("fmsg",false,e.message)}}
+const showTest=(id,r)=>M(id,r.ok?true:(r.warn?"warn":false),r.message);
+async function testForm(){M("fmsg","info","جاري الاختبار...");try{showTest("fmsg",await api("/api/devices/test",formData()))}catch(e){M("fmsg",false,e.message)}}
+async function readProps(id){M("fmsg","info","جاري قراءة الخصائص من الماكينة...");try{const r=await api("/api/devices/test",Object.assign(formData(id),{id}));if(r.ok){await pDev();editDev(id);M("fmsg",true,r.message)}else showTest("fmsg",r)}catch(e){M("fmsg",false,e.message)}}
+async function testDev(id){const d=DEVS.find(x=>x.id==id);M("devmsg","info",`جاري اختبار ${d.name} (${d.ip})... ممكن ياخد لحد 25 ثانية لو الجهاز مش بيرد.`);
+ try{const r=await api("/api/devices/test",d);r.message=d.name+" ("+d.ip+"):\n"+r.message;showTest("devmsg",r)}catch(e){M("devmsg",false,e.message)}}
+async function pull(id,users){M("devmsg","info",users?"جاري استيراد الموظفين...":"جاري سحب البصمات... متقفلش النافذة.");try{const r=await api("/api/devices/pull",{id,users_only:!!users});M("devmsg",r.ok,r.message);api("/api/devices").then(x=>DEVS=x)}catch(e){M("devmsg",false,e.message)}}
+async function delDev(id){if(confirm("حذف الماكينة؟ (الحركات المسحوبة منها هتفضل محفوظة)")){await api("/api/devices/delete",{id});pDev()}}
+// ================= تحميل الموظفين على الماكينة
+async function pushUI(id){const d=DEVS.find(x=>x.id==id)||{};const f=$("form");f.classList.remove("hide");window._pdev=id;
+ f.innerHTML=`<h3>تحميل الموظفين على الماكينة: ${esc(d.name||"")} (${esc(d.ip||"")})</h3><div id="pmsg" class="msg info">جاري قراءة الموظفين من الماكينة... ممكن ياخد ثواني.</div><div id="pplan"></div>`;
+ try{f.scrollIntoView()}catch(e){}
+ try{const p=await api("/api/devices/users?id="+id);if(!p.ok){M("pmsg",false,p.message);return}
+  const diff=(p.plan||[]).filter(x=>x.action!="same"||x.skip_reason).slice(0,400);
+  M("pmsg",true,p.message);
+  $("pplan").innerHTML=`<div class="msg warn">${esc(p.note)}</div>
+   <div class="row"><label class="inl"><input type="radio" name="pmode" value="add" checked> إضافة الناقص بس (${p.counts.add})</label>
+   <label class="inl"><input type="radio" name="pmode" value="update"> إضافة وتحديث الموجود (${p.counts.add+p.counts.update})</label></div>
+   <table><thead><tr><th>رقم الموظف</th><th>الاسم عندنا</th><th>الاسم على الماكينة</th><th>اللي هيحصل</th></tr></thead><tbody>
+   ${diff.map(x=>`<tr><td>${esc(x.user_id)}</td><td class="nm">${esc(x.name)}</td><td class="nm">${esc(x.dev_name||"-")}</td><td class="small">${esc(x.skip_reason||(x.action=="add"?"هيتضاف":"هيتحدّث"))}</td></tr>`).join("")||`<tr><td colspan="4">مفيش فروق: كل الموظفين موجودين بنفس البيانات</td></tr>`}
+   </tbody></table>
+   <details style="margin-top:12px"><summary style="cursor:pointer;color:#c0392b">حذف موظف من الماكينة (اختياري)</summary>
+   <div class="msg warn">الحذف من الماكينة بيمسح بصمة الموظف المسجلة عليها. متستخدمهوش غير لو الموظف مشي خلاص، والبرنامج مش بيحذف حد من نفسه أبدًا.</div>
+   <div class="row"><label>رقم الموظف<input id="prm" dir="ltr" placeholder="مثال: 1234" style="width:150px"></label><button class="b r" onclick="pushRun(true)">حذف الرقم ده من الماكينة</button></div></details>
+   <div class="row" style="margin-top:12px"><button class="b g" onclick="pushRun(false)">تنفيذ التحميل</button><button class="b x" onclick="$('form').classList.add('hide')">إغلاق</button></div><div id="pres"></div>`}
+ catch(e){M("pmsg",false,e.message)}}
+async function pushRun(onlyRemove){const id=window._pdev;const rb=document.querySelector('input[name=pmode]:checked');const mode=rb?rb.value:"add";
+ const remove=[];
+ if(onlyRemove){const v=$("prm").value.trim();if(!v)return M("pres",false,"اكتب رقم الموظف");if(!confirm("هتحذف الموظف "+v+" من الماكينة، وبصمته المسجلة عليها بتتمسح. متأكد؟"))return;remove.push(v)}
+ else if(!confirm(mode=="update"?"هيتضاف الناقص وهيتحدّث الموجود على الماكينة. نكمل؟":"هيتضاف الموظفين الناقصين بس. نكمل؟"))return;
+ M("pres","info","جاري التحميل... متقفلش النافذة.");
+ try{const r=await api("/api/devices/push",{id,mode,remove});M("pres",r.ok,r.message);
+  if(r.results&&r.results.length)$("pres").insertAdjacentHTML("beforeend",wrapT(["رقم","الاسم","اللي حصل","رد الماكينة"],r.results.map(x=>`<tr class="${x.status=="fail"?"absent":""}"><td>${esc(x.user_id)}</td><td class="nm">${esc(x.name)}</td><td>${esc(x.action)}</td><td class="nm small">${esc(x.reply)}</td></tr>`).join("")));
+  api("/api/devices").then(x=>DEVS=x)}catch(e){M("pres",false,e.message)}}
+// ================= بصمات الموظفين (إصبع/وجه/كارت)
+let ENR=null,ENR_Q="",ENR_M="";
+async function pEnroll(_,uid){ENR=await api("/api/enroll"+(uid?"?user_id="+encodeURIComponent(uid):""));drawEnroll()}
+function drawEnroll(){const d=ENR;if(!d)return;const el=$("main");
+ const rows=(d.rows||[]).filter(r=>{const q=ENR_Q.trim().toLowerCase();
+  if(q&&!(r.name+" "+r.user_id+" "+(r.dept||"")).toLowerCase().includes(q))return false;
+  if(ENR_M&&r.marks[ENR_M].ok)return false;return true});
+ const c=d.counts||{total:0,missing:{}};
+ const usedTxt=r=>{const ks=Object.keys(r.used||{});if(!ks.length)return '<span class="small">مفيش بصمات لسه</span>';
+  return ks.map(k=>`${esc(k)} <span class="small">(${r.used[k].n} مرة، آخر مرة ${esc((r.used[k].last||"").slice(0,10))})</span>`).join(" · ")};
+ const machTxt=r=>r.machines.length?r.machines.map(x=>esc(x.device)).join("، "):'<span class="small">مش ظاهر على أي ماكينة (من آخر قراءة)</span>';
+ const tick=(r,m)=>`<input type="checkbox" ${r.marks[m].ok?"checked":""} onchange="mark('${esc(r.user_id)}','${m}',this.checked)">`;
+ const trs=rows.map(r=>`<tr class="${r.missing.length?"":"off"}"><td>${esc(r.user_id)}</td><td class="nm">${esc(r.name)}</td><td>${esc(r.dept)}</td>
+  <td>${tick(r,"إصبع")}</td><td>${tick(r,"وجه")}</td><td>${tick(r,"كارت")}</td><td class="small nm">${machTxt(r)}</td><td class="small nm">${usedTxt(r)}</td></tr>`).join("")
+  ||`<tr><td colspan="8" class="small">مفيش موظفين مطابقين للفلتر ده.</td></tr>`;
+ el.innerHTML=`<div class="box"><h3>بصمات الموظفين: إصبع / وجه / كارت</h3>
+ <div class="msg warn">${esc(d.note||"")}</div>
+ <div class="cards"><div class="card"><span>الموظفين</span><b>${c.total||0}</b></div>
+  <div class="card r"><span>ناقص وجه</span><b>${(c.missing||{})["وجه"]||0}</b></div>
+  <div class="card o"><span>ناقص إصبع</span><b>${(c.missing||{})["إصبع"]||0}</b></div>
+  <div class="card p"><span>ناقص كارت</span><b>${(c.missing||{})["كارت"]||0}</b></div></div>
+ <div class="row noprint"><label>بحث (اسم أو رقم)<input id="enq" value="${esc(ENR_Q)}" oninput="ENR_Q=this.value;drawEnroll()" style="width:240px"></label>
+ <label>مين لسه من غير<select id="enm" onchange="ENR_M=this.value;drawEnroll()"><option value="">الكل</option>${(d.methods||[]).map(m=>`<option ${ENR_M===m?"selected":""}>${m}</option>`).join("")}</select></label>
+ <button class="b x" onclick="ENR_Q='';ENR_M='';pEnroll()">تحديث</button></div>
+ <p class="small">عمود <b>استخدم</b> جاي من الحركات الفعلية (الموظف استخدم إيه فعلاً)، والتيكات اللي فوق انت اللي بتسجلها بإيدك بعد ما تسجل بصمته على الماكينة نفسها. البرنامج مش بيقدر يقرا البصمات من الماكينة، فمفيش أي تيك بيتعلم لوحده.</p>
+ <div class="scroll">${wrapT(["رقم","الاسم","الإدارة","إصبع مسجل","وجه مسجل","كارت","على أي ماكينة (آخر قراءة)","استخدم"],trs)}</div></div>`}
+async function mark(uid,method,ok,inForm){try{const r=await api("/api/enroll/mark",{user_id:uid,method,ok:!!ok});if(inForm){empMarks(uid)}else{await pEnroll()}}catch(e){alert(e.message)}}
+async function empMarks(uid){const el=$("empmark");if(!el)return;
+ try{const d=await api("/api/enroll?user_id="+encodeURIComponent(uid));const r=(d.rows||[])[0];if(!r){el.innerHTML="";return}
+  const mk=(d.methods||[]).map(m=>`<label class="inl"><input type="checkbox" ${r.marks[m].ok?"checked":""} onchange="mark('${esc(uid)}','${m}',this.checked,1)"> ${m} مسجل</label>`).join(" ");
+  const ks=Object.keys(r.used||{});
+  const used=ks.length?ks.map(k=>`${esc(k)} (${r.used[k].n} مرة، آخر مرة ${esc((r.used[k].last||"").slice(0,10))})`).join(" · "):"مفيش بصمات لسه";
+  const machs=r.machines.length?r.machines.map(x=>esc(x.device)).join("، "):"مش ظاهر على أي ماكينة (من آخر قراءة)";
+  el.innerHTML=`<div class="msg info" style="margin:10px 0"><b>بصمات الموظف:</b> ${mk}<div class="small" style="margin-top:6px">على الماكينات: ${machs}</div>
+   <div class="small">استخدم: ${used}</div><div class="small">التيكات دي بتتسجل بإيدك - الماكينة مش بتقرا البصمات من بعيد.</div></div>`}catch(e){el.innerHTML=""}}
+
+// ================= النسخة 6.0: السحب التلقائي / وقت الماكينات / قوالب / تسليم =================
+async function pAutoPull(){
+ const c=await api("/api/autopull");
+ const rows=(c.machines||[]).map(m=>`<tr><td class="nm">${esc(m.name)}</td><td dir="ltr">${esc(m.last_pull_at||m.last_pull||"-")}</td><td class="small">${esc(m.note||"-")}</td></tr>`).join("");
+ $("main").innerHTML=`<div class="box"><h3>السحب التلقائي من الماكينات</h3>
+ <p class="small">لو شغّلته، البرنامج بيسحب من كل ماكينة ZKTeco لوحده في الخلفية. الشاشة مابتتعلقش، ولو ماكينة مش متاحة بيتكتب السبب وبيكمل على اللي بعدها. الحركات المكررة بتتجاهل زي السحب اليدوي. مقفول من الأول لحد ما تشغله انت.</p>
+ <div id="amsg"></div>
+ <div class="row"><label class="inl"><input type="checkbox" id="aop" ${c.on?"checked":""}> تشغيل السحب التلقائي</label>
+ <label>الطريقة<select id="aom"><option value="interval" ${c.mode=="interval"?"selected":""}>كل مدة ثابتة</option><option value="times" ${c.mode=="times"?"selected":""}>في أوقات محددة</option></select></label>
+ <label>كل (دقيقة)<input type="number" id="aoe" min="5" max="1440" value="${c.every}" style="width:90px"></label>
+ <label>الأوقات<input id="aot" value="${esc((c.times||[]).join(', '))}" placeholder="08:00, 14:00, 20:00" style="width:210px"></label>
+ <button class="b g" onclick="saveAuto()">حفظ</button><button class="b x" onclick="autoNow()">اسحب من كل الماكينات الآن</button></div>
+ <p class="small">في وضع "أوقات محددة" اكتب الأوقات مفصولة بفاصلة زي 08:00, 14:00. آخر سحب تلقائي: ${esc(c.last||"لسه ماحصلش")}</p>
+ <div id="aores"></div>
+ <div class="box"><h3>آخر سحب لكل ماكينة</h3>${wrapT(["الماكينة","آخر سحب","النتيجة"],rows||'<tr><td colspan="3" class="small">مفيش ماكينات ZKTeco مضافة.</td></tr>')}</div></div>`}
+async function saveAuto(){const times=$("aot").value.split(",").map(x=>x.trim()).filter(x=>x);
+ try{const r=await api("/api/autopull",{on:$("aop").checked,mode:$("aom").value,every:$("aoe").value,times});M("amsg",true,r.message);pAutoPull()}catch(e){M("amsg",false,e.message)}}
+async function autoNow(){M("amsg","info","جاري السحب من كل الماكينات...");try{const r=await api("/api/autopull/now",{});M("amsg",r.ok,r.message);
+ $("aores").innerHTML=wrapT(["الماكينة","الوقت","النتيجة"],(r.rows||[]).map(x=>`<tr><td class="nm">${esc(x.name)}</td><td dir="ltr">${esc(x.at)}</td><td class="small">${x.ok?"✓ ":"✗ "}${esc(x.message)}</td></tr>`).join(""))}catch(e){M("amsg",false,e.message)}}
+
+async function pClock(){
+ const ds=(await api("/api/devices")).filter(d=>(d.kind||"zk")==="zk");
+ $("main").innerHTML=`<div class="box"><h3>وقت الماكينات</h3>
+ <p class="small">اقرا وقت الماكينة ووقت الكمبيوتر جنب بعض وشوف الفرق. الزرار بيضبط وقت الماكينة على وقت الكمبيوتر - مفيش أي ضبط تلقائي، والضبط بيتسجل في سجل النظام.</p>
+ <div id="cmsg"></div>
+ ${wrapT(["الماكينة","العنوان","وقت الكمبيوتر","وقت الماكينة","الفرق",""],ds.map(d=>`<tr><td class="nm">${esc(d.name)}</td><td dir="ltr">${esc(d.ip)}:${d.port}</td><td dir="ltr" id="cpc_${d.id}">-</td><td dir="ltr" id="cdt_${d.id}">-</td><td id="cdf_${d.id}">-</td><td class="noprint"><button class="b sm x" onclick="readClock(${d.id})">اقرا الوقت</button> <button class="b sm r" id="cset_${d.id}" style="display:none" onclick="setClock(${d.id})">اضبط وقت الماكينة</button></td></tr>`).join("")||'<tr><td colspan="6" class="small">مفيش ماكينات ZKTeco مضافة.</td></tr>')}</div>`}
+async function readClock(id){M("cmsg","info","جاري قراءة الوقت...");
+ try{const r=await api("/api/devices/clock?id="+id);
+  if(!r.ok){M("cmsg",false,r.message||"فشلت القراءة");return}
+  $("cpc_"+id).textContent=r.pc;$("cdt_"+id).textContent=r.device_time;
+  $("cdf_"+id).innerHTML=`<b>${esc(r.gap||"")}</b>`;
+  $("cset_"+id).style.display=Math.abs(r.diff)>=60?"inline-block":"none";
+  M("cmsg",true,r.message)}catch(e){M("cmsg",false,e.message)}}
+async function setClock(id){if(!confirm("هيتغير وقت الماكينة نفسها على وقت الكمبيوتر. الحركات اللي بتتسجل بعد كده هتاخد الوقت الجديد، والقديمة ماتتغيرش. متأكد؟"))return;
+ try{const r=await api("/api/devices/clock/set",{id});M("cmsg",!!r.ok,(r.ok?r.message:(r.message||"فشل")));if(r.ok)readClock(id)}catch(e){M("cmsg",false,e.message)}}
+
+async function pTpl(){
+ const t=await api("/api/templates");TPL=t.rows||[];await loadSrcs();
+ const rows=TPL.map(x=>`<tr><td class="nm">${esc(x.name)}</td><td>${({daily:"يومي",monthly:"شهري",half:"نصف سنوي",year:"سنوي"})[x.kind]||esc(x.kind)}</td><td class="small">${(x.columns||[]).length} عمود</td><td>${x.group_by==="dept"?"بالإدارة":"بالموظف"}</td><td class="noprint"><button class="b sm g" onclick="runTpl(${x.id})">تشغيل</button> <button class="b sm x" onclick="editTpl(${x.id})">تعديل</button> <button class="b sm r" onclick="delTpl(${x.id})">حذف</button></td></tr>`).join("");
+ $("main").innerHTML=`<div class="box"><h3>قوالب التقارير</h3>
+ <p class="small">اختار نوع التقرير والأعمدة والفلاتر والتجميع (بالموظف أو بالإدارة)، واحفظهم باسم. القالب بيتحفظ في قاعدة البيانات فبيفضل معاك بعد أي تحديث. تقدر تشغّله في أي وقت من القايمة.</p>
+ <div id="tplmsg"></div>
+ ${wrapT(["الاسم","النوع","الأعمدة","التجميع",""],rows||'<tr><td colspan="5" class="small">لسه مفيش قوالب محفوظة.</td></tr>')}
+ <div class="row noprint" style="margin-top:12px"><button class="b g" onclick="editTpl(0)">+ قالب جديد</button></div><div id="tplform"></div><div id="tplout"></div></div>`}
+function editTpl(id){const x=(TPL||[]).find(z=>z.id==id)||{name:"",kind:"monthly",columns:[],filters:{},group_by:"employee"};
+ const f=x.filters||{};$("tplform").innerHTML=`<div class="box"><h3>${id?"تعديل قالب":"قالب جديد"}</h3>
+ <div class="row"><label>اسم القالب<input id="tnm" value="${esc(x.name)}" style="width:220px"></label>
+ <label>نوع التقرير<select id="tkind" onchange="tplCols()">${[["daily","يومي"],["monthly","شهري"],["half","نصف سنوي"],["year","سنوي"]].map(k=>`<option value="${k[0]}" ${x.kind===k[0]?"selected":""}>${k[1]}</option>`).join("")}</select></label>
+ <label>التجميع<select id="tgrp" onchange="tplCols()"><option value="employee" ${x.group_by!=="dept"?"selected":""}>بالموظف</option><option value="dept" ${x.group_by==="dept"?"selected":""}>بالإدارة</option></select></label></div>
+ <div class="row"><label>الإدارة<select id="tdept"><option value="">كل الإدارات</option>${deptOpts(f.dept||"")}</select></label>
+ <label>المصدر<select id="tsrc">${srcOpts(SRCS||[],f.source||"","كل المصادر")}</select></label>
+ <label>نوع التحقق<select id="tver"><option value="">الكل</option>${(ST.verifies||[]).map(v=>`<option ${f.verify===v?"selected":""}>${esc(v)}</option>`).join("")}</select></label></div>
+ <div id="tcols" class="row" style="flex-wrap:wrap"></div>
+ <div class="row"><button class="b g" onclick="saveTpl(${id})">حفظ القالب</button><button class="b x" onclick="$('tplform').innerHTML=''">إلغاء</button></div></div>`;
+ tplCols(x.columns||[])}
+function tplCols(sel){const k=$("tkind").value;const dep=($("tgrp")&&$("tgrp").value==="dept");
+ const all=dep?TPL_COLS_DEPT:(TPL_COLS[k]||[]);
+ if(dep&&k==="daily"){$("tcols").innerHTML='<div class="msg warn">التجميع بالإدارة بيشتغل مع التقارير الشهرية والنصف سنوية والسنوية (التقرير اليومي بيبقى صف لكل موظف).</div>';return}
+ const cur=sel||[...document.querySelectorAll(".tcol:checked")].map(x=>x.value);
+ $("tcols").innerHTML=all.map(c=>`<label class="inl"><input type="checkbox" class="tcol" value="${esc(c)}" ${(!cur.length||cur.includes(c))?"checked":""}> ${esc(c)}</label>`).join("")}
+async function saveTpl(id){const cols=[...document.querySelectorAll(".tcol:checked")].map(x=>x.value);
+ try{const r=await api("/api/templates",{id:id||undefined,name:$("tnm").value,kind:$("tkind").value,columns:cols,dept:$("tdept").value,source:$("tsrc").value,verify:$("tver").value,group_by:$("tgrp").value});M("tplmsg",true,r.message);pTpl()}catch(e){M("tplmsg",false,e.message)}}
+async function delTpl(id){if(!confirm("حذف القالب؟"))return;await api("/api/templates/delete",{id});pTpl()}
+async function runTpl(id){const t=(TPL||[]).find(z=>z.id==id)||{};const q={id};
+ if(t.kind==="daily")q.date=ST.today;else if(t.kind==="monthly"){const d=new Date();q.year=d.getFullYear();q.month=d.getMonth()+1}
+ else if(t.kind==="half"){const d=new Date();q.year=d.getFullYear();q.half=d.getMonth()<6?1:2}else{const d=new Date();q.year=d.getFullYear()}
+ TPLQ=Object.entries(q).map(([k,v])=>k+"="+encodeURIComponent(v)).join("&");
+ const r=await api("/api/templates/run?"+TPLQ);
+ if(r.error){M("tplmsg",false,r.error);return}
+ REP=r;REP.vbreak_rows=r.vbreak_rows||[];
+ $("tplout").innerHTML=`<div class="box"><h3>${esc(r.title)}</h3><div class="small">من ${esc(r.from)} إلى ${esc(r.to)}</div>
+ <div class="row noprint"><button class="b x" onclick="window.print()">🖨 طباعة</button><button class="b g" onclick="location.href='/export_template.xlsx?'+TPLQ">تصدير Excel</button></div>
+ ${wrapT(r.columns,r.rows.map(x=>"<tr>"+x.map(c=>`<td>${c===null||c===undefined?"":c}</td>`).join("")+"</tr>").join("")+(r.total_row?`<tr class="tot">${r.total_row.map(c=>`<td>${c===null||c===undefined?"":c}</td>`).join("")}</tr>`:""))}</div>`}
+
+async function pDeliver(){
+ const d=await api("/api/deliveries");const rows=d.rows||[],log=d.log||[],tps=d.templates||[];
+ $("main").innerHTML=`<div class="box"><h3>تسليم التقارير في ميعاد</h3>
+ <p class="small">اختار قالب محفوظ ويوم ووقت ومجلد، والبرنامج بيعمل ملف Excel في المجلد ده لوحده في الميعاد. لازم البرنامج يكون شغال وقت الميعاد. التقرير الشهري اللي بيتسلم أول 5 أيام في الشهر بيكون عن الشهر اللي فات، وغيره عن الشهر الحالي. ونفس القاعدة للنصف سنوي (أول 5 أيام من يناير أو يوليو = النصف اللي فات) والسنوي (أول 5 أيام من يناير = السنة اللي فاتت). اليوم 0 = كل يوم.</p>
+ <div id="dmsg"></div>
+ ${wrapT(["الاسم","القالب","اليوم","الوقت","المجلد","مفتوح","آخر نتيجة",""],rows.map(x=>`<tr><td class="nm">${esc(x.name)}</td><td>${esc(x.template||"-")}</td><td>${x.day==0?"كل يوم":x.day}</td><td dir="ltr">${esc(x.time)}</td><td class="small" dir="ltr">${esc(x.folder)}</td><td>${x.enabled?"✓":"✗"}</td><td class="small">${esc((x.last_run||"-")+" "+(x.last_result||""))}</td><td class="noprint"><button class="b sm g" onclick="runDel(${x.id})">اعملها الآن</button> <button class="b sm r" onclick="delDel(${x.id})">حذف</button></td></tr>`).join("")||'<tr><td colspan="8" class="small">لسه مفيش تسليمات.</td></tr>')}
+ <div class="row" style="margin-top:12px;border-top:1px solid #e3e8ef;padding-top:12px">
+ <label>الاسم<input id="dnm" style="width:160px"></label>
+ <label>القالب<select id="dtpl">${tps.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join("")||'<option value="">مفيش قوالب - اعمل قالب الأول</option>'}</select></label>
+ <label>اليوم<input type="number" id="dday" value="1" min="0" max="28" style="width:80px"></label>
+ <label>الوقت<input type="time" id="dtm" value="08:00"></label>
+ <label style="flex:1;min-width:220px">المجلد<input id="dfold" placeholder="C:\\Attendance\\التقارير" style="width:100%"></label>
+ <label class="inl"><input type="checkbox" id="den" checked> مفتوح</label>
+ <button class="b g" onclick="saveDel()">حفظ</button></div>
+ <div class="box"><h3>آخر الملفات اللي اتعملت</h3>${wrapT(["الوقت","التسليم","الملف","النتيجة"],log.map(x=>`<tr><td dir="ltr" class="small">${esc(x.ts)}</td><td>${esc(x.name)}</td><td class="small" dir="ltr">${esc(x.file||"-")}</td><td class="small">${x.ok?"✓ ":"✗ "}${esc(x.message||"")}</td></tr>`).join("")||'<tr><td colspan="4" class="small">لسه مفيش ملفات.</td></tr>')}</div></div>`}
+async function saveDel(){try{const r=await api("/api/deliveries",{name:$("dnm").value,template_id:$("dtpl").value,day:$("dday").value,time:$("dtm").value,folder:$("dfold").value,enabled:$("den").checked});M("dmsg",true,r.message);pDeliver()}catch(e){M("dmsg",false,e.message)}}
+async function delDel(id){if(!confirm("حذف التسليم؟"))return;await api("/api/deliveries/delete",{id});pDeliver()}
+async function runDel(id){try{const r=await api("/api/deliveries/run",{id});M("dmsg",!!r.ok,r.message||"تم");pDeliver()}catch(e){M("dmsg",false,e.message)}}
+
+// ================= سجل النظام
+async function pSysLog(q){
+ const r=await api("/api/syslog?n=300"+(q?("&q="+encodeURIComponent(q)):""));
+ const rs=r.rows||[];
+ $("main").innerHTML=`<div class="box"><h3>سجل النظام</h3>
+ <p class="small">كل حركة بيعملها البرنامج لوحده أو بإيدك بتتكتب هنا: السحب التلقائي من الماكينات، ضبط وقت ماكينة، حفظ قالب، تسليم تقرير، تعديل بصمة، استيراد، نسخة احتياطية. آخر 300 سطر.</p>
+ <div class="row noprint"><label>دور على كلمة<input id="sq" value="${esc(q||"")}" onkeydown="if(event.key=='Enter')pSysLog($('sq').value)"></label><button class="b x" onclick="pSysLog($('sq').value)">بحث</button><button class="b" onclick="pSysLog('')">الكل</button></div>
+ ${wrapT(["الوقت","الحركة"],rs.map(x=>`<tr><td dir="ltr" style="white-space:nowrap">${esc(x.at)}</td><td class="small">${esc(x.msg)}</td></tr>`).join("")||'<tr><td colspan="2" class="small">السجل فاضي.</td></tr>')}</div>`}
+// ================= النسخة 7.0: مأموريات / إذون / ورديات متغيرة / أرصدة إجازات =================
+let MIS=[],PRM=[],ROST=[],RASG=[],LBAL=null,LBALD=null;
+function empSel(id,sel,ph){return `<select id="${id}"><option value="">${esc(ph||"اختار الموظف")}</option>${(EMPS||[]).map(e=>`<option value="${esc(e.user_id)}" ${String(e.user_id)===String(sel||"")?"selected":""}>${esc(e.user_id)} - ${esc(e.name)}</option>`).join("")}</select>`}
+
+async function pMission(){
+ EMPS=await api("/api/employees");
+ const m=(($("main").dataset.month)||ST.today.slice(0,7));
+ const r=await api("/api/missions?year="+m.slice(0,4)+"&month="+m.slice(5,7));MIS=r.rows||[];
+ $("main").innerHTML=`<div class="box"><h3>المأموريات</h3>
+ <p class="small">المأمورية يوم مش حضور ومش غياب ومش إجازة: الموظف كان في مهمة بره. سجّلها يوم كامل أو جزء من اليوم بوقت من وإلى، وبتظهر في التقارير بعمود لوحده (أيام المأمورية / دقائق المأمورية) ومالهاش أي خصم غياب.</p>
+ <div class="row noprint"><label>شهر العرض<input type="month" id="mmis" value="${m}" onchange="$('main').dataset.month=this.value;pMission()"></label></div>
+ <div class="row noprint"><label style="min-width:240px">الموظف${empSel("mis_u","","اختار الموظف")}</label>
+ <label>التاريخ<input type="date" id="mis_d" value="${ST.today}"></label>
+ <label class="inl"><input type="checkbox" id="mis_w" checked onchange="misWhole()"> يوم كامل</label>
+ <label>من<input type="time" id="mis_f" value="10:00" disabled></label><label>إلى<input type="time" id="mis_t" value="12:00" disabled></label>
+ <label style="flex:1;min-width:180px">ملاحظة<input id="mis_n" style="width:100%" placeholder="مثال: تصوير مستندات"></label>
+ <button class="b g" onclick="saveMis()">تسجيل المأمورية</button></div><div id="mis_msg"></div>
+ ${wrapT(["التاريخ","الموظف","الإدارة","النوع","من","إلى","ملاحظة",""],MIS.map(x=>`<tr class="mission"><td dir="ltr">${esc(x.d)}</td><td class="nm">${esc(x.user_id)} - ${esc(x.name)}</td><td>${esc(x.dept)}</td><td>${x.whole?"يوم كامل":"جزء من اليوم"}</td><td dir="ltr">${esc(x.whole?"":x.from_hm)}</td><td dir="ltr">${esc(x.whole?"":x.to_hm)}</td><td>${esc(x.note||"")}</td><td class="noprint"><button class="b sm r" onclick="delMis(${x.id})">حذف</button></td></tr>`).join("")||'<tr><td colspan="8" class="small">مفيش مأموريات مسجلة في الشهر ده.</td></tr>')}
+ <p class="small">ملاحظة: لو الموظف بصم في يوم المأمورية، البصمة بتفضل ظاهرة في الشاشة والتقارير، والحالة بتفضل "مأمورية".</p></div>`}
+function misWhole(){const w=$("mis_w").checked;$("mis_f").disabled=w;$("mis_t").disabled=w}
+async function saveMis(){if(!$("mis_u").value){M("mis_msg",false,"اختار الموظف");return}
+ try{const r=await api("/api/missions",{user_id:$("mis_u").value,d:$("mis_d").value,whole:$("mis_w").checked?1:0,from_hm:$("mis_f").value,to_hm:$("mis_t").value,note:$("mis_n").value});M("mis_msg",true,r.message);pMission()}catch(e){M("mis_msg",false,e.message)}}
+async function delMis(id){if(!confirm("هتحذف المأمورية دي؟ اليوم هيرجع يتحسب عادي."))return;try{await api("/api/missions/delete",{id});pMission()}catch(e){M("mis_msg",false,e.message)}}
+
+async function pPerm(){
+ EMPS=await api("/api/employees");
+ const m=(($("main").dataset.month)||ST.today.slice(0,7));
+ const r=await api("/api/perms?year="+m.slice(0,4)+"&month="+m.slice(5,7));PRM=r.rows||[];
+ $("main").innerHTML=`<div class="box"><h3>الإذون</h3>
+ <p class="small">الإذن ساعات بره الوردية (زي دكتور أو مصلحة): بيتخصم من ساعات العمل بس، والحضور بيفضل حضور ومابيتحسبش غياب ولا انصراف مبكر. بيتسجل بعمود لوحده في التقارير (مرات الإذن / دقائق الإذن).</p>
+ <div class="row noprint"><label>شهر العرض<input type="month" id="mprm" value="${m}" onchange="$('main').dataset.month=this.value;pPerm()"></label></div>
+ <div class="row noprint"><label style="min-width:240px">الموظف${empSel("prm_u","","اختار الموظف")}</label>
+ <label>التاريخ<input type="date" id="prm_d" value="${ST.today}"></label>
+ <label>من<input type="time" id="prm_f" value="12:00"></label><label>إلى<input type="time" id="prm_t" value="14:00"></label>
+ <label style="flex:1;min-width:150px">ملاحظة<input id="prm_n" style="width:100%"></label>
+ <button class="b g" onclick="savePrm()">تسجيل الإذن</button></div><div id="prm_msg"></div>
+ ${wrapT(["التاريخ","الموظف","الإدارة","من","إلى","المدة (دقيقة)","ملاحظة",""],PRM.map(x=>`<tr class="perm"><td dir="ltr">${esc(x.d)}</td><td class="nm">${esc(x.user_id)} - ${esc(x.name)}</td><td>${esc(x.dept)}</td><td dir="ltr">${esc(x.from_hm)}</td><td dir="ltr">${esc(x.to_hm)}</td><td>${hmDiff(x.from_hm,x.to_hm)}</td><td>${esc(x.note||"")}</td><td class="noprint"><button class="b sm r" onclick="delPrm(${x.id})">حذف</button></td></tr>`).join("")||'<tr><td colspan="8" class="small">مفيش إذون مسجلة في الشهر ده.</td></tr>')}</div>`}
+function hmDiff(a,b){try{const p=x=>{const[h,m]=x.split(":").map(Number);return h*60+m};let d=p(b)-p(a);if(d<0)d+=1440;return d}catch(e){return ""}}
+async function savePrm(){if(!$("prm_u").value){M("prm_msg",false,"اختار الموظف");return}
+ try{const r=await api("/api/perms",{user_id:$("prm_u").value,d:$("prm_d").value,from_hm:$("prm_f").value,to_hm:$("prm_t").value,note:$("prm_n").value});M("prm_msg",true,r.message);pPerm()}catch(e){M("prm_msg",false,e.message)}}
+async function delPrm(id){if(!confirm("هتحذف الإذن ده؟"))return;try{await api("/api/perms/delete",{id});pPerm()}catch(e){M("prm_msg",false,e.message)}}
+
+async function pRoster(){
+ EMPS=await api("/api/employees");
+ const r=await api("/api/rosters");ROST=r.rows||[];RASG=r.assign||[];const SH=await api("/api/shifts");window.SHCACHE=SH;
+ $("main").innerHTML=`<div class="box"><h3>الورديات المتغيرة (الدورات)</h3>
+ <p class="small">لو الموظفين بيلفوا على ورديات (مثال: يومين نهاري، يومين ليلي، يومين راحة)، عرّف الدورة مرة واحدة هنا، وحدد لكل موظف الفترة اللي شغال عليها. البرنامج بيحسب وردية كل يوم من الدورة، والوردية الليلية بتتحسب على يوم بدايتها زي العادي، والتقرير بيوريك وردية كل يوم في عمود "الوردية".</p>
+ <div class="row noprint"><label>اسم الدورة<input id="ro_n" placeholder="مثال: دورة 2-2-2"></label><label>بداية الدورة<input type="date" id="ro_s" value="${ST.today}"></label><button class="b g" onclick="saveRost()">حفظ الدورة</button><button class="b" onclick="addStep()">+ خطوة</button></div>
+ <div id="ro_steps"></div><div id="ro_msg"></div>
+ ${wrapT(["الدورة","البداية","الخطوات","عدد الأيام","معيّنة على",""],ROST.map(x=>`<tr><td class="nm">${esc(x.name)}</td><td dir="ltr">${esc(x.start_date)}</td><td class="small">${esc(rostSteps(x))}</td><td>${x.days}</td><td>${x.assigned} موظف</td><td class="noprint"><button class="b sm x" onclick="editRost(${x.id})">تعديل</button> <button class="b sm r" onclick="delRost(${x.id})">حذف</button></td></tr>`).join("")||'<tr><td colspan="6" class="small">مفيش دورات معرّفة.</td></tr>')}
+ <h3 style="margin-top:18px">تعيين ورديات لفترة</h3>
+ <p class="small">تقدر تعيّن دورة لموظف في فترة، أو تعيّن وردية ثابتة لفترة (مثال: موظف اتنقل على الليلي من أول الشهر). التعيين بيغلب وردية الموظف الأساسية في الفترة دي بس.</p>
+ <div class="row noprint"><label style="min-width:230px">الموظف${empSel("ra_u","","اختار الموظف")}</label>
+ <label>من<input type="date" id="ra_1" value="${ST.today}"></label><label>إلى<input type="date" id="ra_2" value="${ST.today}"></label>
+ <label>النوع<select id="ra_mode" onchange="raMode()"><option value="cycle">دورة</option><option value="shift">وردية ثابتة</option></select></label>
+ <label>الدورة<select id="ra_r">${ROST.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join("")}</select></label>
+ <label>الوردية<select id="ra_s" disabled>${SH.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join("")}</select></label>
+ <button class="b g" onclick="saveRA()">تعيين</button></div><div id="ra_msg"></div>
+ ${wrapT(["الموظف","من","إلى","النوع","القيمة",""],RASG.map(x=>`<tr><td class="nm">${esc(x.user_id)} - ${esc(x.name)}</td><td dir="ltr">${esc(x.d1)}</td><td dir="ltr">${esc(x.d2)}</td><td>${x.roster_id?"دورة":"وردية"}</td><td>${esc(x.roster_id?x.roster:x.shift)}</td><td class="noprint"><button class="b sm r" onclick="delRA(${x.id})">حذف</button></td></tr>`).join("")||'<tr><td colspan="6" class="small">مفيش تعيينات.</td></tr>')}
+ <p class="small">الموظف اللي مش معيّن على أي دورة أو فترة بيفضل على ورديته الأساسية (تعريف الورديات) زي ما هو بالظبط.</p></div>`;
+ addStep();}
+function rostSteps(x){try{return (x.steps||[]).map(st=>st.rest?("راحة "+st.days):((((window.SHCACHE||[]).find(s=>s.id==st.shift_id)||{}).name||("وردية "+st.shift_id))+" "+st.days)).join(" ← ")}catch(e){return ""}}
+function addStep(){const box=$("ro_steps");const i=box.children.length;
+ const d=document.createElement("div");d.className="row";
+ d.innerHTML=`<label>الخطوة ${i+1}<select class="st_kind"><option value="shift">وردية</option><option value="rest">راحة</option></select></label>
+ <label>الوردية<select class="st_shift">${(window.SHCACHE||[]).map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join("")}</select></label>
+ <label>عدد الأيام<input type="number" class="st_days" value="2" min="1" max="60" style="width:90px"></label>
+ <button class="b sm r" onclick="this.parentNode.remove()">حذف الخطوة</button>`;
+ box.appendChild(d)}
+function readSteps(){const box=$("ro_steps");const out=[];
+ for(const d of box.children){const k=d.querySelector(".st_kind").value,sv=d.querySelector(".st_shift").value,dy=d.querySelector(".st_days").value;
+  if(k=="rest")out.push({rest:1,days:dy});else out.push({shift_id:sv,days:dy})}
+ return out}
+async function saveRost(){if(!$("ro_n").value.trim()){M("ro_msg",false,"اكتب اسم الدورة");return}
+ const steps=readSteps();if(!steps.length){M("ro_msg",false,"ضيف خطوة واحدة على الأقل");return}
+ try{const r=await api("/api/rosters",{id:window.ROST_EDIT||0,name:$("ro_n").value,start_date:$("ro_s").value,steps});window.ROST_EDIT=0;M("ro_msg",true,r.message);pRoster()}catch(e){M("ro_msg",false,e.message)}}
+function editRost(id){const x=ROST.find(z=>z.id==id);if(!x)return;window.ROST_EDIT=id;$("ro_n").value=x.name;$("ro_s").value=(x.start_date||"").slice(0,10);
+ $("ro_steps").innerHTML="";(x.steps||[]).forEach(st=>{addStep();const d=$("ro_steps").lastElementChild;
+  d.querySelector(".st_kind").value=st.rest?"rest":"shift";if(!st.rest)d.querySelector(".st_shift").value=st.shift_id;d.querySelector(".st_days").value=st.days||1});
+ M("ro_msg","info","بتعدل الدورة: "+x.name+" - اضغط حفظ بعد التعديل")}
+async function delRost(id){if(!confirm("هتحذف الدورة دي؟"))return;try{await api("/api/rosters/delete",{id});pRoster()}catch(e){M("ro_msg",false,e.message)}}
+function raMode(){const c=$("ra_mode").value=="cycle";$("ra_r").disabled=!c;$("ra_s").disabled=c}
+async function saveRA(){if(!$("ra_u").value){M("ra_msg",false,"اختار الموظف");return}
+ try{const r=await api("/api/roster_assign",{user_id:$("ra_u").value,d1:$("ra_1").value,d2:$("ra_2").value,mode:$("ra_mode").value,roster_id:$("ra_r").value,shift_id:$("ra_s").value});M("ra_msg",true,r.message);pRoster()}catch(e){M("ra_msg",false,e.message)}}
+async function delRA(id){if(!confirm("هتحذف التعيين ده؟"))return;try{await api("/api/roster_assign/delete",{id});pRoster()}catch(e){M("ra_msg",false,e.message)}}
+
+async function pLvBal(){
+ const y=(($("main").dataset.y)||String(new Date().getFullYear()));
+ const r=await api("/api/leave_balance?year="+y);LBAL=r;LBALD=null;
+ const c=r.config||{default_days:21,accrual:"monthly",carry_cap:0};
+ $("main").innerHTML=`<div class="box"><h3>أرصدة الإجازات</h3>
+ <p class="small">الرصيد بيتحسب من الإجازات المسجلة نوعها "سنوي" بس، وبيتخصم منها أيام العمل فقط (أيام الراحة والعطلات الرسمية مابتتحسبش من الرصيد). "المستخدم" جاي من صفحة إجازات الموظفين.</p>
+ <div class="row noprint"><label>السنة<input type="number" id="lb_y" value="${y}" style="width:100px" onchange="$('main').dataset.y=this.value;pLvBal()"></label></div>
+ <div class="row noprint"><label>استحقاق السنة (يوم)<input type="number" id="lb_d" value="${c.default_days}" step="0.5" style="width:110px"></label>
+ <label>طريقة الاستحقاق<select id="lb_a"><option value="monthly" ${c.accrual=="monthly"?"selected":""}>شهري (بيزيد كل شهر)</option><option value="yearly" ${c.accrual=="yearly"?"selected":""}>سنوي (كله من أول السنة)</option></select></label>
+ <label>أقصى ترحيل للسنة الجديدة<input type="number" id="lb_c" value="${c.carry_cap}" step="0.5" style="width:110px"></label>
+ <button class="b g" onclick="saveLvCfg()">حفظ الإعدادات</button></div><div id="lb_msg"></div>
+ ${wrapT(["رقم","الاسم","الإدارة","الاستحقاق","المرحّل من السنة السابقة","المستحق حتى تاريخه","المستخدم","المتبقي",""],(r.rows||[]).map(x=>`<tr class="${x.remaining<0?"neg":""}"><td>${esc(x.user_id)}</td><td class="nm"><a onclick="lvDetail('${esc(x.user_id)}')" style="cursor:pointer;text-decoration:underline">${esc(x.name)}</a></td><td>${esc(x.dept)}</td>
+ <td><input type="number" step="0.5" value="${x.entitlement}" style="width:80px" onchange="setLvDays('${esc(x.user_id)}',this.value)" title="${x.override?"مخصص للموظف ده":"الافتراضي"}"></td>
+ <td>${x.carried}</td><td>${x.accrued}</td><td>${x.taken}</td><td><b>${x.remaining}</b></td><td class="noprint"><button class="b sm x" onclick="lvDetail('${esc(x.user_id)}')">تفصيل</button></td></tr>`).join("")||'<tr><td colspan="9" class="small">مفيش موظفين.</td></tr>')}
+ <p class="small">الإجمالي: مستحق ${r.totals.entitlement} يوم، مرحّل ${r.totals.carried}، مستخدم ${r.totals.taken}، متبقي <b>${r.totals.remaining}</b> يوم. تاريخ الحساب: ${esc(r.as_of||"")}.</p>
+ <div id="lbd"></div></div>`}
+async function saveLvCfg(){try{const r=await api("/api/leave_cfg",{leave_default_days:$("lb_d").value,leave_accrual:$("lb_a").value,leave_carry_cap:$("lb_c").value});M("lb_msg",true,r.message);pLvBal()}catch(e){M("lb_msg",false,e.message)}}
+async function setLvDays(uid,v){try{await api("/api/leave_days",{user_id:uid,days:v});M("lb_msg",true,"اتحفظ استحقاق الموظف "+uid);pLvBal()}catch(e){M("lb_msg",false,e.message)}}
+async function lvDetail(uid){const y=(($("main").dataset.y)||String(new Date().getFullYear()));
+ try{const d=await api("/api/leave_detail?user_id="+encodeURIComponent(uid)+"&year="+y);
+  $("lbd").innerHTML=`<div class="box"><h3>تفصيل إجازات الموظف ${esc(uid)} - سنة ${y}</h3>
+  ${wrapT(["النوع","من","إلى","أيام تتحسب في الرصيد","ملاحظة"],(d.rows||[]).map(x=>`<tr><td>${esc(x.kind)}</td><td dir="ltr">${esc(x.d1)}</td><td dir="ltr">${esc(x.d2)}</td><td>${x.counts?x.days:"-"}</td><td>${esc(x.note||"")}</td></tr>`).join("")||'<tr><td colspan="5" class="small">مفيش إجازات للسنة دي.</td></tr>')}
+  <p class="small">المستخدم من الرصيد: <b>${d.taken}</b> يوم. الأنواع غير "سنوي" (مرضي/عارضة/بدون أجر) مابتتخصمش من رصيد الإجازة السنوية.</p></div>`;
+ }catch(e){M("lb_msg",false,e.message)}}
+// ================= employees
+async function pEmp(){EMPS=await api("/api/employees");$("main").innerHTML=`<div class="box"><h3>الموظفين</h3><div class="row noprint"><label>بحث (اسم أو رقم أو كارت)<input id="es" oninput="drawEmp()" style="width:240px"></label><label>الإدارة<select id="ed" onchange="drawEmp()"><option value="">كل الإدارات</option>${deptOpts("")}<option value="none">بدون إدارة</option></select></label><label>الحالة<select id="ea" onchange="drawEmp()"><option value="">الكل</option><option value="1">نشط</option><option value="0">غير نشط</option></select></label>
+ <button class="b g" onclick="editEmp(-1)">+ موظف جديد</button><button class="b x" onclick="pullUsers()">استيراد الموظفين من الماكينات</button></div><div id="emsg"></div><div id="elist"></div></div><div class="box hide" id="form"></div>`;drawEmp()}
+function drawEmp(){const q=$("es").value.trim().toLowerCase(),dp=$("ed").value,ac=$("ea").value;
+ const L=EMPS.map((e,i)=>[e,i]).filter(([e])=>(!q||(e.name+" "+e.user_id+" "+(e.card||"")).toLowerCase().includes(q))&&(!dp||(dp=="none"?!e.dept_id:e.dept_id==dp))&&(!ac||String(e.active)==ac));
+ $("elist").innerHTML=`<div class="small">${L.length} من ${EMPS.length}</div>`+wrapT(["رقم الموظف","الاسم","الإدارة","الوردية","الكارت / البصمة","نشط","عدد الحركات",""],L.map(([e,i])=>`<tr><td>${esc(e.user_id)}</td><td class="nm">${esc(e.name)}</td><td>${esc(e.dept||"-")}</td><td>${esc(e.shift||"الافتراضية")}</td><td>${esc(e.card||"")}</td><td>${e.active?"✓":"✗"}</td><td>${e.punches}</td><td class="noprint"><button class="b sm x" onclick="editEmp(${i})">تعديل</button></td></tr>`).join(""))}
+function editEmp(i){const e=i<0?{user_id:"",name:"",dept_id:"",shift_id:"",card:"",active:1}:EMPS[i];const f=$("form");f.classList.remove("hide");
+ f.innerHTML=`<h3>${i<0?"موظف جديد":"بيانات الموظف"}</h3><div class="row"><label>رقم الموظف (نفس رقمه على الماكينة)<input id="eu" value="${esc(e.user_id)}" ${i<0?"":"readonly"}></label><label>الاسم<input id="en" value="${esc(e.name)}" style="width:260px"></label><label>الإدارة<select id="edp">${deptOpts(e.dept_id,"بدون إدارة")}</select></label><label>الوردية<select id="esh">${shiftOpts(e.shift_id,"الوردية الافتراضية (من السياسة العامة)")}</select></label><label>رقم الكارت / البصمة<input id="ec" value="${esc(e.card||"")}"></label><label class="inl"><input type="checkbox" id="eac" ${e.active?"checked":""}> نشط</label></div>
+ <div class="row"><button class="b g" onclick="saveEmp(${i<0})">حفظ</button>${i<0?"":`<button class="b r" onclick="delEmp(${i})">حذف</button>`}<button class="b x" onclick="$('form').classList.add('hide')">إغلاق</button></div><div id="empmark"></div><div id="fmsg"></div>`;f.scrollIntoView();if(i>=0)empMarks(e.user_id)}
+async function saveEmp(isNew){try{await api("/api/employees",{new:isNew,user_id:$("eu").value,name:$("en").value,dept_id:$("edp").value,shift_id:$("esh").value,card:$("ec").value,active:$("eac").checked?1:0});pEmp()}catch(e){M("fmsg",false,e.message)}}
+async function delEmp(i){if(!confirm("حذف الموظف؟"))return;try{await api("/api/employees/delete",{user_id:EMPS[i].user_id});pEmp()}catch(e){M("fmsg",false,e.message)}}
+async function pullUsers(){M("emsg","info","جاري استيراد الموظفين من الماكينات...");try{const r=await api("/api/devices/pull",{id:"all",users_only:true});M("emsg",true,r.message);EMPS=await api("/api/employees");drawEmp()}catch(e){M("emsg",false,e.message)}}
+// ================= departments
+async function pDept(){$("main").innerHTML=`<div class="box"><h3>الإدارات</h3><div class="row noprint"><label>اسم الإدارة<input id="dn" style="width:260px" onkeydown="if(event.key=='Enter')addDept()"></label><button class="b g" onclick="addDept()">+ إضافة</button></div><div id="dmsg"></div>
+ ${wrapT(["الإدارة","عدد الموظفين",""],DEPTS.map(d=>`<tr><td class="nm">${esc(d.name)}</td><td>${d.employees}</td><td class="noprint"><button class="b sm x" onclick="renDept(${d.id})">تعديل الاسم</button> <button class="b sm r" onclick="delDept(${d.id})">حذف</button></td></tr>`).join("")||'<tr><td colspan="3" class="small">لا توجد إدارات بعد.</td></tr>')}
+ <p class="small">لتعيين موظف لإدارة: من صفحة الموظفين اضغط تعديل واختار الإدارة. الإدارة بتظهر بعد كده كفلتر في لوحة المتابعة وكل التقارير، وفي ملخص الإدارات.</p></div>`}
+async function addDept(){try{await api("/api/departments",{name:$("dn").value});pDept()}catch(e){M("dmsg",false,e.message)}}
+async function renDept(id){const d=DEPTS.find(x=>x.id==id);const n=prompt("اسم الإدارة",d.name);if(n==null)return;try{await api("/api/departments",{id,name:n});await refreshLists();pDept()}catch(e){M("dmsg",false,e.message)}}
+async function delDept(id){const d=DEPTS.find(x=>x.id==id);if(!confirm(`حذف إدارة "${d.name}"؟ (${d.employees} موظف هيبقوا بدون إدارة)`))return;await api("/api/departments/delete",{id});await refreshLists();pDept()}
+// ================= time definitions
+async function pTimes(){$("main").innerHTML=`<div class="box"><h3>تعريف المواعيد</h3><p class="small">موعد = وقت بداية ونهاية ومدة راحة (بتتخصم من ساعات العمل لو اليوم أطول من 4 ساعات). مثال: 08:00 إلى 16:00 وراحة 30 دقيقة.</p><div id="tmsg"></div>
+ ${wrapT(["الاسم","من","إلى","الراحة (دقيقة)",""],TDS.map(t=>`<tr><td class="nm">${esc(t.name)}</td><td>${t.start}</td><td>${t.end}${(t.end<=t.start)?' <span class="small">(اليوم التالي)</span>':''}</td><td>${t.break_min}</td><td class="noprint"><button class="b sm x" onclick="editTd(${t.id})">تعديل</button> <button class="b sm r" onclick="delTd(${t.id})">حذف</button></td></tr>`).join("")||'<tr><td colspan="5" class="small">لا توجد مواعيد.</td></tr>')}
+ <div class="row noprint" style="margin-top:12px"><button class="b g" onclick="editTd(0)">+ موعد جديد</button></div><div id="tform"></div></div>`}
+function editTd(id){const t=TDS.find(x=>x.id==id)||{name:"",start:"08:00",end:"16:00",break_min:0};$("tform").innerHTML=`<div class="row"><label>الاسم<input id="tn" value="${esc(t.name)}"></label><label>من<input type="time" id="ts" value="${t.start}"></label><label>إلى<input type="time" id="te" value="${t.end}"></label><label>الراحة (دقيقة)<input type="number" id="tb" value="${t.break_min}" style="width:90px"></label><button class="b g" onclick="saveTd(${id})">حفظ</button></div>
+ <p class="small">لو وقت النهاية أصغر من البداية (مثال: من 22:00 إلى 06:00) يبقى الدوام بيعدي نص الليل، والوردية بتتحسب على يوم بدايتها: بصمة 06:00 الصبح بتتبع ليلة اليوم اللي قبلها.</p>
+ <p class="small">ولو الموعد من 00:00 إلى 08:00 فهو دوام عادي بيبدأ نص الليل، ويومه هو نفس اليوم: بصمة 23:50 بالليل بتاعة اليوم اللي قبله مش بتتحسب عليه. وأي بصمة بعيدة عن الموعد (قبل بدايته بأكتر من 4 ساعات أو بعد نهايته بأكتر من 6 ساعات) بتظهر في الحالة "بصمة خارج نطاق الوردية" ومابتطلعش أرقام تأخير غريبة.</p>`}
+async function saveTd(id,conf){try{await api("/api/timedefs",{id:id||undefined,name:$("tn").value,start:$("ts").value,end:$("te").value,break_min:$("tb").value,confirm:conf?1:0});await refreshLists();pTimes()}catch(e){
+ if((e.message||"").indexOf("WARN::")===0){if(window.confirm(e.message.slice(6)))return saveTd(id,1);M("tmsg",false,"اتلغى الحفظ، عدّل الموعد أو اتراجع.");return}
+ M("tmsg",false,e.message)}}
+async function delTd(id){if(!confirm("حذف الموعد؟"))return;try{await api("/api/timedefs/delete",{id});await refreshLists();pTimes()}catch(e){M("tmsg",false,e.message)}}
+// ================= shifts
+async function pShifts(){$("main").innerHTML=`<div class="box"><h3>تعريف الورديات</h3><p class="small">الوردية = موعد (من تعريف المواعيد) + أيام العمل. الموظف اللي ليه وردية بيتحسب عليه موعدها وأيام عملها، وأي يوم تاني بيتحسب إجازة.</p><div id="smsg"></div>
+ ${wrapT(["الوردية","الموعد","أيام العمل","عدد الموظفين",""],SHIFTS.map(s=>`<tr><td class="nm">${esc(s.name)}</td><td>${esc(s.td_name||"-")} (${s.start||""} ← ${s.end||""}${(s.start&&s.end&&s.end<=s.start)?' - اليوم التالي':''})</td><td class="nm">${(s.days||"").split(",").filter(x=>x!="").map(d=>DAYS[d]).join("، ")}</td><td>${s.employees}</td><td class="noprint"><button class="b sm x" onclick="editSh(${s.id})">تعديل</button> <button class="b sm r" onclick="delSh(${s.id})">حذف</button></td></tr>`).join("")||'<tr><td colspan="5" class="small">لا توجد ورديات.</td></tr>')}
+ <div class="row noprint" style="margin-top:12px"><button class="b g" onclick="editSh(0)">+ وردية جديدة</button></div><div id="sform"></div></div>`}
+function editSh(id){const s=SHIFTS.find(x=>x.id==id)||{name:"",timedef_id:"",days:"6,0,1,2,3"};const dd=(s.days||"").split(",");
+ $("sform").innerHTML=`<div class="row"><label>اسم الوردية<input id="sn" value="${esc(s.name)}"></label><label>الموعد<select id="std">${TDS.map(t=>`<option value="${t.id}" ${s.timedef_id==t.id?"selected":""}>${esc(t.name)} (${t.start} ← ${t.end}${t.end<=t.start?" - اليوم التالي":""})</option>`).join("")}</select></label></div>
+ <div class="days">${[6,0,1,2,3,4,5].map(i=>`<label class="inl"><input type="checkbox" class="sd" value="${i}" ${dd.includes(String(i))?"checked":""}>${DAYS[i]}</label>`).join("")}</div><div class="row" style="margin-top:10px"><button class="b g" onclick="saveSh(${id})">حفظ</button></div>`}
+async function saveSh(id){try{await api("/api/shifts",{id:id||undefined,name:$("sn").value,timedef_id:$("std").value,days:[...document.querySelectorAll(".sd:checked")].map(x=>+x.value)});await refreshLists();pShifts()}catch(e){M("smsg",false,e.message)}}
+async function delSh(id){const s=SHIFTS.find(x=>x.id==id);if(!confirm(`حذف الوردية؟ (${s.employees} موظف هيرجعوا للوردية الافتراضية)`))return;await api("/api/shifts/delete",{id});await refreshLists();pShifts()}
+// ================= assign shifts
+async function pAssign(){EMPS=await api("/api/employees");$("main").innerHTML=`<div class="box"><h3>تحديد ورديات الموظفين</h3><div id="amsg"></div>
+ <div class="row"><label>الوردية<select id="ash">${shiftOpts("","الوردية الافتراضية (إلغاء التعيين)")}</select></label></div>
+ <div class="row"><label>تطبيق على إدارة كاملة<select id="adp">${deptOpts("")}<option value="none">الموظفين بدون إدارة</option></select></label><button class="b o" onclick="applyDept()">تطبيق على الإدارة</button></div><hr>
+ <div class="row"><label>بحث<input id="as" oninput="drawAssign()" style="width:220px"></label><button class="b g" onclick="applySel()">تطبيق على الموظفين المحددين</button><label class="inl"><input type="checkbox" id="aall" onchange="document.querySelectorAll('.ac').forEach(x=>{if(x.closest('tr').style.display!='none')x.checked=this.checked})"> تحديد الكل الظاهر</label></div><div id="alist"></div></div>`;drawAssign()}
+function drawAssign(){const q=$("as").value.trim().toLowerCase();$("alist").innerHTML=wrapT(["","رقم","الاسم","الإدارة","الوردية الحالية"],EMPS.filter(e=>e.active).map(e=>`<tr style="${!q||(e.name+e.user_id).toLowerCase().includes(q)?"":"display:none"}"><td><input type="checkbox" class="ac" value="${esc(e.user_id)}"></td><td>${esc(e.user_id)}</td><td class="nm">${esc(e.name)}</td><td>${esc(e.dept||"-")}</td><td>${esc(e.shift||"الافتراضية")}</td></tr>`).join(""))}
+async function applyDept(){const d=$("adp").value;if(!d)return M("amsg",false,"اختار الإدارة");try{const r=await api("/api/employees/assign-shift",{shift_id:$("ash").value,dept_id:d});M("amsg",true,r.message);EMPS=await api("/api/employees");drawAssign()}catch(e){M("amsg",false,e.message)}}
+async function applySel(){const ids=[...document.querySelectorAll(".ac:checked")].map(x=>x.value);if(!ids.length)return M("amsg",false,"حدد موظف واحد على الأقل");try{const r=await api("/api/employees/assign-shift",{shift_id:$("ash").value,user_ids:ids});M("amsg",true,r.message);EMPS=await api("/api/employees");drawAssign()}catch(e){M("amsg",false,e.message)}}
+// ================= policy
+async function pPolicy(){const s=(await api("/api/state")).settings;const wk=s.weekend.split(",").map(Number);
+ $("main").innerHTML=`<div class="box"><h3>السياسة العامة</h3><div class="row"><label>بداية الدوام الافتراضي<input type="time" id="s1" value="${s.shift_start}"></label><label>نهاية الدوام الافتراضي<input type="time" id="s2" value="${s.shift_end}"></label></div>
+ <div class="small">الدوام الافتراضي بيتطبق على الموظفين اللي مالهمش وردية.</div><hr>
+ <div class="row"><label>سماحية التأخير (دقيقة)<input type="number" id="s3" value="${s.grace}" style="width:100px"></label><label>سماحية الانصراف المبكر (دقيقة)<input type="number" id="s5" value="${s.early_grace}" style="width:100px"></label><label>أقل فرق بين بصمتين عشان تتحسب حضور وانصراف (دقيقة)<input type="number" id="s4" value="${s.min_gap}" style="width:100px"></label></div>
+ <div class="row"><b>مجلد نسخة إضافية (اختياري):</b></div><div class="row"><label style="flex:1;min-width:320px">مسار المجلد<input id="bk2p" dir="ltr" value="${esc(ST.bk2_dir||"")}" placeholder="E:\\AttendanceBackups أو \\\\PC-NAME\\Backups" style="width:100%"></label><button class="b o" onclick="saveBk2()">حفظ المجلد</button></div><div id="bk2msg"></div>
+ <p class="small">اكتب مسار كامل لمجلد على هارد خارجي (زي E:\\AttendanceBackups) أو فولدر على الشبكة (زي \\\\PC-NAME\\Backups). البرنامج بيتأكد إن المجلد موجود ويعمله لو مش موجود، وبعد كده بينسخ فيه نسخة يومية لوحده. سيب الخانة فاضية لو مش عايز نسخة إضافية. النسخ دي خارج الجهاز، فبتفيدك لو الجهاز نفسه أو الهارد الداخلي باظ.</p>
+ <div class="row"><b>أيام الإجازة الأسبوعية (للدوام الافتراضي):</b>${DAYS.map((d,i)=>`<label class="inl"><input type="checkbox" class="wk" value="${i}" ${wk.includes(i)?"checked":""}>${d}</label>`).join("")}</div>
+ <div class="msg info">الأيام دي بتتطبق على الموظفين اللي مالهمش وردية. العطلات الرسمية وإجازات الموظفين (سنوي/مرضي/عارضة/بدون أجر) بتتظبط من صفحة <b>العطلات والإجازات</b>، ومابتتحسبش غياب ومابتخشش في نسبة الحضور.</div><hr>
+ <div class="row"><label class="inl"><input type="checkbox" id="s6" ${s.ot_enabled=="1"?"checked":""}> حساب الوقت الإضافي</label><label>يبدأ الإضافي بعد نهاية الدوام بـ (دقيقة)<input type="number" id="s7" value="${s.ot_after}" style="width:100px"></label></div>
+ <div class="row"><label class="inl"><input type="checkbox" id="s8" ${s.single_absent=="1"?"checked":""}> اليوم اللي فيه بصمة واحدة بس يتحسب غياب</label><label>اليوم يتحسب غياب لو ساعات العمل أقل من (دقيقة، 0 = إيقاف)<input type="number" id="s9" value="${s.min_work}" style="width:100px"></label></div>
+ <button class="b g" onclick="savePol()">حفظ السياسة</button> <span id="setmsg"></span>
+ <p class="small">الحضور = أول بصمة في اليوم، الانصراف = آخر بصمة. التأخير بيتحسب من بداية الدوام (مش من نهاية السماحية) لما الحضور يعدي السماحية. الدوام الليلي (اللي بيعدي نص الليل) مش مدعوم.</p>
+ </div>`}
+async function savePol(){try{await api("/api/settings",{shift_start:$("s1").value,shift_end:$("s2").value,grace:$("s3").value,early_grace:$("s5").value,min_gap:$("s4").value,ot_enabled:$("s6").checked?1:0,ot_after:$("s7").value,single_absent:$("s8").checked?1:0,min_work:$("s9").value,weekend:[...document.querySelectorAll(".wk:checked")].map(x=>x.value).join(",")});$("setmsg").innerHTML='<span class="small">تم الحفظ ✓</span>'}catch(e){$("setmsg").innerHTML=`<span style="color:#b00">${esc(e.message)}</span>`}}
+async function saveBk2(){const p=$("bk2p").value;M("bk2msg","info","جاري التحقق من المجلد...");try{const r=await api("/api/backup/secondary",{path:p});M("bk2msg",true,r.message);const s=await api("/api/state");ST=s;setTimeout(pPolicy,900)}catch(e){M("bk2msg",false,e.message)}}
+// ================= قواعد الخصم والإضافي
+async function pRules(){const st=await api("/api/state");ST=st;const s=st.settings||{};
+ const num=(k,lbl,hint)=>`<tr><td class="nm">${lbl}</td><td><input type="number" min="0" step="0.5" id="${k}" value="${esc(s[k]==null?0:s[k])}" style="width:120px"></td><td class="small nm">${hint||""}</td></tr>`;
+ const sel=(k,lbl,opts,hint)=>`<tr><td class="nm">${lbl}</td><td><select id="${k}">${opts.map(o=>`<option value="${o[0]}" ${String(s[k])==o[0]?"selected":""}>${o[1]}</option>`).join("")}</select></td><td class="small nm">${hint||""}</td></tr>`;
+ const chk=(k,lbl,hint)=>`<tr><td class="nm">${lbl}</td><td><label class="inl"><input type="checkbox" id="${k}" ${String(s[k])=="1"?"checked":""}> شغال</label></td><td class="small nm">${hint||""}</td></tr>`;
+ $("main").innerHTML=`<div class="box"><h3>قواعد الخصم والإضافي</h3>
+ ${(st.rules&&st.rules.active)?`<div class="msg info">القواعد دي شغالة دلوقتي على التقارير والتصدير. أي تعديل هنا بيتطبق فورًا وبيتسجل في سجل النظام.</div>`:`<div class="msg warn">مفيش أي خصم ولا إضافي بيتحسب غير لما تكتب الأرقام هنا بنفسك. كل الخانات صفر دلوقتي، والتقارير بتطلع بالساعات والدقايق من غير خصم.</div>`}
+ <p class="small">الأرقام بالدقايق ما عدا خانة الغياب (بأيام). التحويل من دقايق لأيام بيمشي على "دقايق يوم العمل". القواعد دي بتتطبق على التقارير والتصدير فورًا، وأي تغيير بيتسجل في سجل النظام.</p>
+ <table style="max-width:1000px"><thead><tr><th>القاعدة</th><th>القيمة</th><th>ملاحظة</th></tr></thead><tbody>
+ ${sel("ded_late_mode","خصم التأخير",[["none","مفيش خصم"],["minute","لكل دقيقة تأخير"],["occurrence","لكل مرة تأخير"]],"اختار الطريقة الأول")}
+ ${num("ded_late_grace","سماحية قبل ما يبدأ الخصم (دقيقة)","الدقايق دي مش بتتخصم")}
+ ${num("ded_late_per_min","خصم لكل دقيقة تأخير (دقيقة)","1 = دقيقة خصم عن كل دقيقة تأخير")}
+ ${num("ded_late_per_occ","خصم لكل مرة تأخير (دقيقة)","بتتطبق لو اخترت (لكل مرة)")}
+ ${sel("ded_early_mode","خصم الانصراف المبكر",[["none","مفيش خصم"],["minute","لكل دقيقة"],["occurrence","لكل مرة"]],"")}
+ ${num("ded_early_per_min","خصم لكل دقيقة انصراف مبكر (دقيقة)","")}
+ ${num("ded_early_per_occ","خصم لكل مرة انصراف مبكر (دقيقة)","بتتطبق لو اخترت (لكل مرة)")}
+ ${num("ded_absent_days","خصم يوم الغياب (أيام)","1 = يوم كامل عن كل يوم غياب، و0.5 = نص يوم")}
+ ${num("ded_day_minutes","دقايق يوم العمل","الافتراضي 480 = 8 ساعات. بتحول الدقايق لأيام")}
+ ${chk("ot_enabled","حساب الوقت الإضافي","لازم يكون شغال عشان الإضافي بعد نهاية الدوام يتحسب")}
+ ${num("ot_after","الإضافي يبدأ بعد نهاية الدوام بـ (دقيقة)","الوقت اللي قبل كده مش إضافي")}
+ ${num("ot_mult","معامل الإضافي","1.5 = ساعة ونص عن كل ساعة إضافي")}
+ ${chk("ot_weekend","شغل أيام الراحة الأسبوعية إضافي","لو شغال، كل دقايق الشغل في يوم الراحة بتتحسب إضافي")}
+ ${num("ot_weekend_mult","معامل إضافي أيام الراحة","")}
+ ${chk("ot_holiday","شغل العطلات الرسمية إضافي","لو شغال، كل دقايق الشغل في العطلة الرسمية بتتحسب إضافي")}
+ ${num("ot_holiday_mult","معامل إضافي العطلات","")}
+ </tbody></table>
+ <div class="row" style="margin-top:12px"><button class="b g" onclick="saveRules()">حفظ القواعد</button><span id="rmsg"></span></div>
+ <p class="small">الغياب بيتحسب من الأيام اللي ملهاش بصمة ومش عطلة ومش إجازة ومش يوم راحة. الإضافي المعتمد = دقايق الإضافي × المعامل.</p></div>`}
+async function saveRules(){const v=k=>$(k)?$(k).value:"";
+ const d={ded_late_mode:v("ded_late_mode"),ded_late_grace:v("ded_late_grace"),ded_late_per_min:v("ded_late_per_min"),ded_late_per_occ:v("ded_late_per_occ"),
+  ded_early_mode:v("ded_early_mode"),ded_early_per_min:v("ded_early_per_min"),ded_early_per_occ:v("ded_early_per_occ"),
+  ded_absent_days:v("ded_absent_days"),ded_day_minutes:v("ded_day_minutes"),ot_enabled:$("ot_enabled").checked?1:0,ot_after:v("ot_after"),
+  ot_mult:v("ot_mult"),ot_weekend:$("ot_weekend").checked?1:0,ot_weekend_mult:v("ot_weekend_mult"),ot_holiday:$("ot_holiday").checked?1:0,ot_holiday_mult:v("ot_holiday_mult")};
+ try{const r=await api("/api/rules",d);M("rmsg",true,r.message||"تم الحفظ ✓");const st=await api("/api/state");ST=st}catch(e){M("rmsg",false,e.message)}}
+// ================= database
+let IMPF=null,IMPB=null;
+async function pDb(){const y=new Date().getFullYear();const bk=await api("/api/backups");const srcs=await loadSrcs();const bks=await api("/api/backup/status").catch(()=>({}));
+ const autoBk=`<div class="msg ${bks.error?"bad":"ok"}">${bks.error?`فشل النسخ التلقائي (${esc(bks.error_at||"")}): ${esc(bks.error)}`:`النسخ التلقائي شغال. آخر نسخة تلقائية: ${esc(bks.auto_last||"لسه مفيش (هتتعمل أول ما البرنامج يفتح)")} | عدد النسخ المحفوظة: ${bks.count||0} من ${bks.keep||30}`}</div>`;
+ const b2=await api("/api/backups/secondary").catch(()=>({}));
+ const secBox=`<div class="box" id="sec-backup2"><h3>النسخة الإضافية (خارج الجهاز)</h3>
+ ${bks.bk2_dir?`<div class="msg ${bks.bk2_error?"bad":"ok"}">${bks.bk2_error?`فشل النسخ للمجلد الإضافي (${esc(bks.bk2_error_at||"")}): ${esc(bks.bk2_error)} - هيعيد المحاولة مع النسخة اللي بعدها`:`المجلد الإضافي شغال: <span dir="ltr">${esc(bks.bk2_dir)}</span> | آخر نسخة ناجحة: ${esc(bks.bk2_last||"لسه")} | عدد النسخ: ${bks.bk2_count||0} من ${bks.keep||30}`}</div>
+ <p class="small">دي نسخة تانية على هارد خارجي أو فولدر على الشبكة، عشان لو الجهاز نفسه أو الهارد الداخلي باظ. البرنامج بينسخ نفس نسخة اليوم هنا لوحده بعد كل نسخة محلية ناجحة، وبيحتفظ بآخر 30 نسخة هنا كمان (مستقل عن النسخ المحلية).</p>
+ ${wrapT(["النسخة","التاريخ","الحجم",""],(b2.rows||[]).map(b=>`<tr><td dir="ltr">${esc(b.name)}</td><td>${esc(b.time)}</td><td dir="ltr">${b.size>1048576?(b.size/1048576).toFixed(1)+" MB":Math.max(1,Math.round(b.size/1024))+" KB"}</td><td><button class="b sm o" onclick="restoreB('${esc(b.name)}','bk2')">استعادة من هنا</button></td></tr>`).join("")||'<tr><td colspan="4" class="small">لا توجد نسخ في المجلد ده لسه.</td></tr>')}`
+ :`<div class="msg warn">مفيش مجلد نسخة إضافية متسجل. حدده من <b>تعريف الورديات > السياسة العامة</b> (خانة "مجلد نسخة إضافية")، وبعدها كل نسخة يومية هتتنسخ هنا لوحدها.</div>`}</div>`;
+ $("main").innerHTML=`<div class="box" id="sec-import"><h3>استيراد حركات الموظفين (من ملف Excel أو CSV أو TXT)</h3>
+ <p class="small">مناسب لملفات التصدير من برنامج UNIS / Virdi أو من ماكينة بكارت SD أو أي برنامج تاني. البرنامج بيحاول يعرف الأعمدة لوحده (حتى لو العناوين عربي أو التاريخ يوم/شهر/سنة أو التاريخ والوقت في عمودين)، وبيعرض معاينة قبل الحفظ، وبيتجاهل الحركات الموجودة قبل كده.</p>
+ <div class="row"><label>الملف<input type="file" id="ifile" accept=".xlsx,.xlsm,.csv,.txt,.tsv,.dat,.log" onchange="impPick()"></label><label>مصدر الحركات<select id="isrc"><option value="">ملف مستورد (غير محدد)</option><option value="Virdi">Virdi (UNIS)</option>${(await api("/api/devices")).filter(d=>d.kind!="virdi").map(d=>`<option value="dev:${d.id}">${esc(d.name)}</option>`).join("")}</select></label></div><div id="imsg"></div><div id="iprev"></div></div>
+ ${(()=>{const u=(srcs||[]).find(x=>x.kind=="unknown"&&x.n>0);return u?`<div class="box"><h3>حركات مصدرها غير معروف</h3><p class="small">عندك ${u.n} حركة من ${u.from} إلى ${u.to} مش معروف اتسحبت منين (استيراد ملف قبل تحديد المصادر). لو كلها من نفس المصدر اختاره هنا مرة واحدة.</p><div class="row"><label>المصدر<select id="usrc" style="min-width:220px">${srcOpts((srcs||[]).filter(x=>x.kind!="unknown"),"","اختار المصدر")}</select></label><button class="b o" onclick="retag()">تعيين المصدر للحركات دي</button></div><div id="umsg"></div></div>`:""})()}
+ <div class="box" id="sec-export"><h3>تصدير حركات الموظفين إلى Excel</h3><div class="row"><label>من<input type="date" id="xf" value="${y}-01-01"></label><label>إلى<input type="date" id="xt" value="${ST.today}"></label><label>الإدارة<select id="xd"><option value="">كل الإدارات</option>${deptOpts("")}<option value="none">بدون إدارة</option></select></label><label>المصدر<select id="xsrc">${srcOpts(srcs,"","كل المصادر")}</select></label></div>
+ <div class="row"><button class="b g" onclick="expPunch()">تصدير Excel (المصدر المختار)</button><button class="b o" onclick="expBySrc()">تصدير كل المصادر في ملف واحد (ورقة لكل مصدر)</button></div></div>
+ <div class="box" id="sec-backup"><h3>نسخة احتياطية / استعادة</h3><p class="small">البرنامج بيعمل نسخة تلقائيًا مرة كل يوم لوحده، وبيحتفظ بآخر 30 نسخة بس (الأقدم بيتمسح). النسخ بتتحفظ باسم فيه التاريخ والوقت في فولدر app\\data\\backups. قبل أي استعادة البرنامج بيحفظ نسخة أمان من الحالة الحالية. النسخ هنا بتاعة بياناتك الحقيقية.</p>
+ ${autoBk}
+ <div class="msg warn"><b>تحذير:</b> الاستعادة بترجّع البيانات لحظة النسخة دي وبتلغي أي تعديل أو سحب حركات اتعمل بعدها. البرنامج بيحفظ نسخة أمان من الحالة الحالية قبل الاستعادة، بس راجع التاريخ قبل ما تضغط.</div>
+ <div class="row"><button class="b g" onclick="mkBackup()">عمل نسخة احتياطية الآن</button><button class="b o" onclick="pDb()">تحديث القائمة</button></div><div id="bmsg"></div>
+ ${wrapT(["النسخة","التاريخ","الحجم",""],bk.map(b=>`<tr><td dir="ltr">${esc(b.name)}</td><td>${esc(b.time)}</td><td dir="ltr">${b.size>1048576?(b.size/1048576).toFixed(1)+" MB":Math.max(1,Math.round(b.size/1024))+" KB"}</td><td><a class="b sm x" href="/backup/${encodeURIComponent(b.name)}">تنزيل نسخة</a> <button class="b sm o" onclick="restoreB('${esc(b.name)}','local')">استعادة</button></td></tr>`).join("")||'<tr><td colspan="4" class="small">لا توجد نسخ بعد.</td></tr>')}
+ ${secBox}</div>`}
+async function retag(){const v=$("usrc").value;if(!v){M("umsg",false,"اختار المصدر الأول");return}if(!confirm('هيتعين مصدر "'+v+'" لكل الحركات غير المعروفة. المتابعة؟'))return;try{const r=await api("/api/sources/retag",{source:v});M("umsg",true,r.message);setTimeout(pDb,1200)}catch(e){M("umsg",false,e.message)}}
+function expPunch(){location.href='/export_punches.xlsx?from='+$('xf').value+'&to='+$('xt').value+'&dept='+$('xd').value+'&source='+encodeURIComponent($('xsrc').value)}
+function expBySrc(){location.href='/export_by_source.xlsx?from='+$('xf').value+'&to='+$('xt').value+'&dept='+$('xd').value}
+async function mkBackup(){try{const r=await api("/api/backup",{});M("bmsg",true,"تم حفظ النسخة: "+r.name);setTimeout(pDb,900)}catch(e){M("bmsg",false,e.message)}}
+async function restoreB(n,src){src=src||"local";if(!confirm("هتستبدل البيانات الحالية بالنسخة "+n+(src=="bk2"?" (من المجلد الإضافي)":"")+". هيتحفظ نسخة أمان قبل الاستعادة. المتابعة؟"))return;try{const r=await api("/api/restore",{name:n,src:src});M("bmsg",true,r.message);setTimeout(pDb,1200)}catch(e){M("bmsg",false,e.message)}}
+async function impPost(path,meta){const r=await fetch(path,{method:"POST",headers:{"X-Filename":encodeURIComponent(IMPF.name),"X-Meta":encodeURIComponent(JSON.stringify(meta||{}))},body:IMPB});const j=await r.json();if(!r.ok)throw new Error(j.error||"خطأ");return j}
+async function impPick(){const f=$("ifile").files[0];if(!f)return;IMPF=f;IMPB=await f.arrayBuffer();window._imap=null;window._iov=null;impPreview()}
+function impOv(){return window._iov||(window._iov={header_row:"",delim:"",encoding:""})}
+function impMeta(){const o=impOv();const sv=$("isrc")?$("isrc").value:"";const meta={device_id:sv.indexOf("dev:")===0?+sv.slice(4):0};if(sv&&sv.indexOf("dev:")!==0)meta.source=sv;if(o.header_row!=="")meta.header_row=+o.header_row;if(o.delim)meta.delim=o.delim;if(o.encoding)meta.encoding=o.encoding;if(window._imap){meta.mapping=window._imap;meta.dayfirst=window._idf}return meta}
+async function impPreview(){M("imsg","info","جاري تحليل الملف...");$("iprev").innerHTML="";try{const p=await impPost("/api/import/preview",impMeta());M("imsg","");window._ip=p;
+ const opt=(k)=>`<select id="m_${k}"><option value="-1">— مفيش —</option>${p.names.map((n,j)=>`<option value="${j}" ${p.mapping[k]===j?"selected":""}>${esc(n)}</option>`).join("")}</select>`;
+ const o=impOv();const sel=(id,v,arr)=>`<select id="${id}">${arr.map(x=>`<option value="${x[0]}" ${String(v)===String(x[0])?"selected":""}>${x[1]}</option>`).join("")}</select>`;
+ const info=`<div class="small">الملف: <b dir="ltr">${esc(p.filename)}</b> | الترميز: ${esc(p.encoding||"")} | الفاصل: ${esc(p.delimiter||"-")} | نهاية السطر: ${esc(p.eol||"-")} | ${p.header_row?"صف العناوين اتحدد: رقم "+p.header_row+" (البيانات تبدأ من صف "+p.data_start_row+")":"مفيش صف عناوين (البيانات تبدأ من صف "+p.data_start_row+")"}</div>`;
+ const lines=`<details class="small" ${p.kind==="unknown"?"open":""}><summary>أول أسطر الملف كما هي</summary><div dir="ltr" style="background:#fff;border:1px solid #cfd8e3;border-radius:6px;padding:6px;font-family:Consolas,monospace;font-size:12px;white-space:pre;overflow:auto;max-height:260px;text-align:left">${(p.lines||[]).map((l,i)=>`<span style="color:#888">${String(i+1).padStart(2," ")}  </span>${esc(l)}`).join("\n")}</div></details>`;
+ const ctl=`<h3 style="margin-top:10px">إعدادات قراءة الملف (لو التحليل غلط)</h3><div class="row"><label>رقم صف العناوين (0 = مفيش)<br><input type="number" min="0" id="o_hr" style="width:90px" value="${p.header_row}"></label><label>الفاصل<br>${sel("o_dl",o.delim,[["","تلقائي"],[",","فاصلة ,"],[";","فاصلة منقوطة ;"],["\t","Tab"],["|","خط رأسي |"],[" ","مسافات"]])}</label><label>الترميز<br>${sel("o_en",o.encoding,[["","تلقائي"],["utf-8-sig","UTF-8"],["cp1256","عربي Windows-1256"],["utf-16","UTF-16"]])}</label></div>`;
+ const maps=`<h3 style="margin-top:10px">الأعمدة (غيّرها لو في غلط)</h3><div class="row"><label>رقم الموظف<br>${opt("id")}</label><label>التاريخ والوقت معا<br>${opt("dt")}</label><label>التاريخ لوحده<br>${opt("date")}</label><label>الوقت لوحده<br>${opt("time")}</label><label>دخول/خروج<br>${opt("io")}</label><label>الاسم<br>${opt("name")}</label><label>الإدارة<br>${opt("dept")}</label><label>ترتيب التاريخ<br><select id="m_df"><option value="1" ${p.dayfirst?"selected":""}>يوم/شهر/سنة</option><option value="0" ${!p.dayfirst?"selected":""}>شهر/يوم/سنة</option></select></label><button class="b" onclick="impRe()">إعادة التحليل</button></div>`;
+ const msg=p.message?`<div class="msg ${p.kind==="log"?"warn":"bad"}" style="${p.kind==="master"?"background:#fff7e0;color:#6b4e00":""}">${esc(p.message)}</div>`:"";
+ let body="";
+ if(p.kind==="unknown"){body=`${msg}${info}${lines}${ctl}${maps}`}
+ else if(p.kind==="master"){body=`${msg}${info}<div class="cards"><div class="card"><span>موظفين في الملف</span><b>${p.master.count}</b></div><div class="card g"><span>جدد هيتضافوا</span><b>${p.master.new}</b></div><div class="card o"><span>موجودين</span><b>${p.master.existing}</b></div></div>
+  ${wrapT(["رقم الموظف","الاسم","الإدارة"],p.master.sample.map(r=>`<tr><td>${esc(r.id)}</td><td class="nm">${esc(r.name)}</td><td>${esc(r.dept)}</td></tr>`).join(""))}
+  <div class="row" style="margin-top:10px"><button class="b g" onclick="impSave(true)">استيراد الموظفين (${p.master.count}) بدون بصمات</button></div>${lines}${ctl}${maps}`}
+ else{body=`${p.ambiguous?'<div class="msg warn">التواريخ في الملف ينفع تتفهم يوم/شهر أو شهر/يوم (كل الأيام أقل من 13). اخترت يوم/شهر/سنة. لو غلط غيّره تحت وأعد التحليل.</div>':""}${msg}${info}
+  <div class="cards"><div class="card"><span>إجمالي الأسطر</span><b>${p.total}</b></div><div class="card g"><span>حركات جديدة هتتحفظ</span><b>${p.new}</b></div><div class="card o"><span>مكررة (موجودة)</span><b>${p.duplicates}</b></div><div class="card r"><span>فيها مشكلة</span><b>${p.invalid}</b></div><div class="card p"><span>موظفين جدد</span><b>${p.new_employees}</b></div></div>
+  <div class="small">${p.range?"الفترة في الملف: "+p.range[0]+" إلى "+p.range[1]:""}</div>${ctl}${maps}
+  <h3>معاينة أول الحركات الجديدة</h3>${wrapT(["رقم الموظف","الاسم","التاريخ والوقت","دخول/خروج"],p.sample.map(r=>`<tr><td>${esc(r.id)}</td><td class="nm">${esc(r.name)}</td><td dir="ltr">${r.ts}</td><td>${esc(r.io)}</td></tr>`).join("")||'<tr><td colspan="4" class="small">لا توجد حركات جديدة.</td></tr>')}
+  ${p.errors.length?`<div class="msg bad">أمثلة على أسطر فيها مشكلة:\n${esc(p.errors.join("\n"))}</div>`:""}${lines}
+  <div class="row" style="margin-top:12px"><button class="b g" ${p.new?"":"disabled"} onclick="impSave()">حفظ ${p.new} حركة جديدة في قاعدة البيانات</button></div>`}
+ $("iprev").innerHTML=body}catch(e){M("imsg",false,e.message)}}
+function impRe(){const m={};["id","dt","date","time","io","name","dept"].forEach(k=>m[k]=+$("m_"+k).value);const o=impOv();const hr=$("o_hr").value;if(hr!==String(window._ip.header_row)){o.header_row=hr;window._imap=null}else{window._imap=m;window._idf=$("m_df").value=="1"}o.delim=$("o_dl").value;o.encoding=$("o_en").value;impPreview()}
+async function impSave(master){try{const meta=impMeta();if(!window._imap){meta.mapping=window._ip.mapping;meta.dayfirst=window._ip.dayfirst}if(master)meta.master=1;const r=await impPost("/api/import/commit",meta);$("iprev").innerHTML="";M("imsg",true,r.message)}catch(e){M("imsg",false,e.message)}}
+
+// ================= Access (.mdb) من UNIS
+async function pMdb(){const c=await api("/api/mdb/config");window._mc=c;
+ $("main").innerHTML=`<div class="box"><h3>قراءة البصمات مباشرة من قاعدة بيانات UNIS (ملف Access ‏.mdb)</h3>
+ <p class="small">لو برنامج UNIS شغال على نفس الجهاز وبيخزن في ملف Access، اكتب مسار الملف هنا والبرنامج يقراه (قراءة بس، من غير ما يعدل أي حاجة) ويسحب البصمات الجديدة. مفيش حاجة تتثبت. لو مش عارف المسار: دوّر على ملف امتداده .mdb في فولدر UNIS، واضغط Shift + كليك يمين عليه واختار Copy as path، وبعدين الصقه هنا. لو UNIS ماشي على SQL Server بدل Access مفيش ملف والطريقة دي مش هتنفع (استخدم استيراد ملف التصدير).</p>
+ <div class="row"><label style="flex:1;min-width:360px">مسار الملف<br><input id="mp" dir="ltr" style="width:100%" value="${esc(c.path)}" placeholder="C:\\Virdi\\unis.mdb"></label></div>
+ <div class="row"><label><input type="checkbox" id="mcopy" ${c.copy!==false?"checked":""}> انسخ الملف الأول وأقرا من النسخة (أأمن ويحل مشكلة إن UNIS فاتح الملف)</label><span class="small">التحديث تلقائي: البرنامج بيفحص الملف كل 5 دقايق وبيسحب لوحده لو اتغير، ومش محتاج أي زرار.</span></div>
+ <div class="row"><button class="b" onclick="mdbInspect()">فحص الملف ومعاينة</button><button class="b x" onclick="mdbSaveCfg()">حفظ الإعدادات</button><button class="b g" onclick="unisNow()">سحب الآن</button></div>
+ <div id="mstat" class="small"></div>
+ <div id="mmsg"></div>${c.last?`<div class="small">آخر مزامنة: ${esc(c.last.time)} - ${esc(c.last.message)}</div>`:""}<div id="mprev"></div></div>`;mdbStat()}
+async function mdbStat(){const el=$("mstat");if(!el)return;try{const s=await api("/api/mdb/status");const st=s.state||{};
+ const h=!s.configured?"مفيش مسار متسجل":(st.error?"فشل: "+esc(st.error):(st.ok_at?"آخر سحب ناجح "+esc(st.ok_at)+" — "+(st.added||0)+" حركة جديدة":"مستني أول فحص"));
+ el.innerHTML="<b>حالة التحديث التلقائي:</b> "+h+(st.check_at?" | آخر فحص: "+esc(st.check_at):"")+(s.poll?" | الفحص كل "+Math.round(s.poll/60)+" دقايق":"")}catch(e){}}
+function mdbBody(extra){const o={path:$("mp").value,copy:$("mcopy").checked};return Object.assign(o,extra||{})}
+async function mdbSaveCfg(extra){try{await api("/api/mdb/config",{path:$("mp").value,copy:$("mcopy").checked,auto:true,table:(extra&&extra.table)||""});M("mmsg",true,"اتحفظت الإعدادات، والتحديث التلقائي بقى شغال على المسار ده.");loadUnis()}catch(e){M("mmsg",false,e.message)}}
+async function mdbInspect(extra){M("mmsg","info","جاري قراءة الملف... (الملفات الكبيرة ممكن تاخد دقيقة)");$("mprev").innerHTML="";
+ try{const r=await api("/api/mdb/inspect",mdbBody(extra));M("mmsg","");window._mr=r;const p=r.preview;
+  const tl=wrapT(["الجدول","عدد الصفوف","النوع","بصمات صالحة"],r.tables.map(t=>`<tr><td dir="ltr">${esc(t.name)}${t.name===r.chosen?" ✓":""}</td><td>${t.rows}</td><td>${{log:"سجل حركات",master:"بيانات موظفين",empty:"فاضي",unknown:"غير معروف"}[t.kind]||t.kind}</td><td>${t.valid}</td></tr>`).join(""));
+  const sel=`<label>الجدول<br><select id="mt" onchange="mdbPick()">${r.tables.filter(t=>t.rows).map(t=>`<option ${t.name===r.chosen?"selected":""}>${esc(t.name)}</option>`).join("")}</select></label>`;
+  if(!r.chosen){$("mprev").innerHTML=`<div class="msg bad">${esc(r.message)}</div>${tl}${r.tables.some(t=>t.rows)?`<div class="row">${sel}</div>`:""}`;return}
+  const opt=(k)=>`<select id="mm_${k}"><option value="-1">— مفيش —</option>${p.names.map((n,j)=>`<option value="${j}" ${p.mapping[k]===j?"selected":""}>${esc(n)}</option>`).join("")}</select>`;
+  $("mprev").innerHTML=`${r.message?`<div class="msg bad">${esc(r.message)}</div>`:""}<h3>الجداول في الملف (اتقرى في ${r.seconds} ثانية)</h3>${tl}<div class="row">${sel}</div>
+  <div class="cards"><div class="card"><span>إجمالي الصفوف</span><b>${p.total}</b></div><div class="card g"><span>بصمات جديدة هتتسحب</span><b>${p.new}</b></div><div class="card o"><span>موجودة قبل كده</span><b>${p.duplicates}</b></div><div class="card r"><span>فيها مشكلة</span><b>${p.invalid}</b></div><div class="card p"><span>موظفين جدد</span><b>${p.new_employees}</b></div></div>
+  <div class="small">${p.range?"الفترة: "+p.range[0]+" إلى "+p.range[1]:""}</div>
+  <h3 style="margin-top:10px">الأعمدة (غيّرها لو في غلط)</h3><div class="row"><label>رقم الموظف<br>${opt("id")}</label><label>التاريخ والوقت معا<br>${opt("dt")}</label><label>التاريخ لوحده<br>${opt("date")}</label><label>الوقت لوحده<br>${opt("time")}</label><label>دخول/خروج<br>${opt("io")}</label><label>الاسم<br>${opt("name")}</label><button class="b" onclick="mdbRe()">إعادة التحليل</button></div>
+  <h3>معاينة أول البصمات الجديدة</h3>${wrapT(["رقم الموظف","الاسم","التاريخ والوقت"],p.sample.map(x=>`<tr><td>${esc(x.id)}</td><td class="nm">${esc(x.name)}</td><td dir="ltr">${x.ts}</td></tr>`).join("")||'<tr><td colspan="3" class="small">لا توجد بصمات جديدة.</td></tr>')}
+  ${p.errors.length?`<div class="msg bad">أمثلة على أسطر فيها مشكلة:\n${esc(p.errors.join("\n"))}</div>`:""}
+  <div class="row" style="margin-top:12px"><button class="b g" ${p.new?"":"disabled"} onclick="mdbSync()">سحب ${p.new} بصمة جديدة دلوقتي</button></div><div id="msync"></div>`}catch(e){M("mmsg",false,e.message)}}
+function mdbPick(){window._mt=$("mt").value;window._mmap=null;mdbInspect({table:window._mt})}
+function mdbRe(){const m={};["id","dt","date","time","io","name"].forEach(k=>m[k]=+$("mm_"+k).value);window._mmap=m;mdbInspect({table:$("mt").value,mapping:m})}
+async function mdbSync(){M("msync","info","جاري السحب...");try{const x={table:$("mt").value};if(window._mmap)x.mapping=window._mmap;const r=await api("/api/mdb/sync",mdbBody(x));M("msync",true,r.message)}catch(e){M("msync",false,e.message)}}
+// ================= حركات الموظفين: إضافة وتعديل (المدير فقط)
+const SRC_MANUAL="إدخال يدوي";
+const MOVES=[["in","حضور"],["out","انصراف"],["cont","استمرار"]];
+const movName=v=>{const m=MOVES.find(x=>x[0]==v);return m?m[1]:(v||"—")};
+let PU=null,PU_UID="",PU_DATE="";
+function isAdm(){return !!(ME&&ME.role=="admin")}
+function goPunch(u,d){go.args=[u,d];go("punches")}
+function nowHM(){const d=new Date();return ("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)}
+async function pPunch(_,uid,date){
+ if(!isAdm()){$("main").innerHTML='<div class="msg bad">الصفحة دي للمدير بس.</div>';return}
+ if(uid)PU_UID=uid; if(date)PU_DATE=date; if(!PU_DATE)PU_DATE=ST.today;
+ if(!EMPS.length)EMPS=await api("/api/employees");
+ if(!DEVS.length){try{DEVS=await api("/api/devices")}catch(e){DEVS=[]}}
+ const devOpts=(DEVS||[]).map(d=>`<option value="${d.id}">${d.id} - ${esc(d.name)}</option>`).join("")+'<option value="0">بدون ماكينة (إدخال يدوي)</option>';
+ $("main").innerHTML=`<div class="box"><h3>إضافة حركة لموظف</h3>
+ <p class="small">اكتب رقم الموظف أو جزء من اسمه، اختار الموظف من القائمة، بعدين نوع الحركة والتاريخ والوقت ورقم الماكينة، واضغط إضافة. الحركة بتظهر تحت في حركات اليوم وتدخل في التقارير فورا، وأي إضافة أو تعديل أو مسح بيتسجل في سجل التعديلات.</p>
+ <div class="row"><label>رقم الموظف أو اسمه<input id="puf" oninput="drawPUMatch()" placeholder="مثال: 103 أو علي" style="width:250px" autocomplete="off"></label>
+ <label>اليوم المعروض<input type="date" id="pud" value="${PU_DATE}" onchange="pUGo()"></label>
+ <div class="small" id="puchosen"></div></div>
+ <div id="pumatch"></div>
+ <div class="row" style="margin-top:12px;border-top:1px solid #e3e8ef;padding-top:12px">
+ <label>نوع الحركة<select id="aio">${MOVES.map(m=>`<option value="${m[0]}">${m[1]}</option>`).join("")}</select></label>
+ <label>التاريخ<input type="date" id="ad" value="${PU_DATE}"></label>
+ <label>الوقت<input type="time" id="at" value="${nowHM()}"></label>
+ <label>رقم الماكينة<select id="adev">${devOpts}</select></label>
+ <label>نوع التحقق<select id="aver">${(ST.verifies||["إصبع","وجه","كارت","باسورد","غير معروف"]).map(v=>`<option>${esc(v)}</option>`).join("")}</select></label>
+ <button class="b g" onclick="puAdd()">إضافة</button></div>
+ <div id="pumsg"></div></div>
+ <div id="puout"></div>`;
+ drawPUMatch();
+ if(PU_UID)drawPUDay();
+}
+function puChosen(){const e=EMPS.find(x=>x.user_id===PU_UID);return e?(esc(e.user_id)+" - "+esc(e.name)+(e.dept?" ("+esc(e.dept)+")":"")):"لسه مختارتش موظف"}
+function drawPUMatch(){const el=$("pumatch");if(!el)return;
+ const q=($("puf").value||"").trim().toLowerCase();
+ const L=EMPS.filter(e=>!q||(e.name+" "+e.user_id+" "+(e.card||"")).toLowerCase().includes(q));
+ const ch=$("puchosen");if(ch)ch.innerHTML="الموظف المختار: <b>"+puChosen()+"</b>";
+ if(!q&&!PU_UID){el.innerHTML='<div class="msg info">اكتب رقم الموظف أو جزء من اسمه عشان تختاره.</div>';return}
+ if(!L.length){el.innerHTML='<div class="msg bad">مفيش موظف بالرقم أو الاسم ده. جرّب جزء من الاسم أو رقم تاني.</div>';return}
+ const warn=(q&&L.length>1)?`<div class="msg warn">تحذير: فيه ${L.length} موظف مطابق لـ «${esc(q)}». اختار الموظف الصح من القائمة.</div>`:"";
+ el.innerHTML=warn+`<div class="small">${L.length} موظف${L.length>300?" (بنعرض أول 300، اكتب أكتر للتدقيق)":""}</div>`+
+  `<div class="scroll" style="max-height:250px">`+wrapT(["الرقم","الاسم","الإدارة",""],L.slice(0,300).map(e=>`<tr><td>${esc(e.user_id)}</td><td class="nm">${esc(e.name)}</td><td>${esc(e.dept||"-")}</td><td class="noprint"><button class="b sm ${e.user_id===PU_UID?"g":"x"}" onclick="pickPU('${esc(e.user_id)}')">${e.user_id===PU_UID?"✓ مختار":"اختيار"}</button></td></tr>`).join(""))+`</div>`}
+function pickPU(u){PU_UID=u;drawPUMatch();drawPUDay()}
+function pUGo(){PU_DATE=$("pud").value||ST.today;const ad=$("ad");if(ad)ad.value=PU_DATE;drawPUDay()}
+async function drawPUDay(){const el=$("puout");if(!el)return;
+ if(!PU_UID){el.innerHTML='<div class="msg info">اختار موظف من القائمة فوق عشان تشوف حركاته.</div>';return}
+ el.innerHTML='<div class="msg info">جاري التحميل...</div>';
+ let p,lg;try{[p,lg]=await Promise.all([api("/api/punches?user_id="+encodeURIComponent(PU_UID)+"&date="+PU_DATE),api("/api/punchlog")])}catch(e){el.innerHTML=`<div class="msg bad">${esc(e.message)}</div>`;return}
+ PU=p;const s=p.summary||{};const srcL=p.sources||[];
+ const srcO=(sel)=>srcL.map(x=>`<option ${x===sel?"selected":""}>${esc(x)}</option>`).join("");
+ const rows_=p.punches.map(x=>`<tr><td>${x.seq}</td><td><input type="date" id="pd_${x.pid}" value="${x.date}" style="width:132px"></td><td><input type="time" id="pt_${x.pid}" value="${x.time}" style="width:118px">${x.next_day?` <span class="small">(يوم الوردية ${x.sday})</span>`:""}</td><td>${movName(x.io)}</td><td><select id="pv_${x.pid}" style="min-width:105px">${(p.verifies||[]).map(v=>`<option ${v===x.verify?"selected":""}>${esc(v)}</option>`).join("")}</select></td><td><select id="ps_${x.pid}" style="min-width:170px">${srcO(x.source)}</select></td><td class="small">${esc(x.device)}</td><td>${x.act=="add"?'<span class="pmark">مضافة</span>':x.edited?'<span class="pmark">معدّلة</span>':"أصلية"}</td><td class="noprint" style="white-space:nowrap"><button class="b sm g" onclick="puSave(${x.pid})">حفظ</button> <button class="b sm r" onclick="puDel(${x.pid})">حذف</button></td></tr>`).join("")||'<tr><td colspan="9" class="small">مفيش حركات للموظف في اليوم ده.</td></tr>';
+ const act={edit:"تعديل",add:"إضافة",delete:"حذف"};
+ const logRows=(lg.rows||[]).map(x=>`<tr><td dir="ltr" class="small">${esc(x.at)}</td><td dir="ltr">${esc(x.who)}</td><td>${act[x.action]||esc(x.action)}</td><td class="nm">${esc(x.emp||"")} (${esc(x.user_id||"")})</td><td dir="ltr">${x.old_ts?esc(x.old_ts):"—"}${x.old_src?" | "+esc(x.old_src):""}</td><td dir="ltr">${x.new_ts?esc(x.new_ts):"—"}${x.new_src?" | "+esc(x.new_src):""}</td></tr>`).join("");
+ el.innerHTML=`<div class="box"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><h3 style="margin:0">حركات ${esc(p.name)} <span class="small">(${esc(p.user_id)}${p.dept&&p.dept!="-"?" | "+esc(p.dept):""})</span></h3><div class="small">يوم ${esc(p.date)}${p.night?` — وردية ليلية (${esc(p.shift_name)}): البصمات الصبح بتنزل على يوم الوردية`:" "}</div></div><div class="btns noprint"><button class="b x" onclick="puReport()">شوفه في التقرير اليومي</button></div></div>
+ <div class="cards" style="margin-top:12px"><div class="card"><span>الحضور</span><b>${s.in||"-"}</b></div><div class="card"><span>الانصراف</span><b>${s.out||"-"}</b></div><div class="card"><span>الحالة</span><b style="font-size:17px">${esc(s.status||"-")}</b></div><div class="card o"><span>تأخير (د)</span><b>${s.late||0}</b></div><div class="card p"><span>انصراف مبكر (د)</span><b>${s.early||0}</b></div><div class="card g"><span>ساعات العمل</span><b>${s.worked||"0:00"}</b></div></div>
+ ${wrapT(["#","التاريخ","الوقت","النوع","التحقق","المصدر / الماكينة","اسم الماكينة","الحالة",""],rows_)}</div>
+ <div class="box"><h3>سجل التعديلات على الحركات (آخر ${(lg.rows||[]).length})</h3><p class="small">مين عدّل أو ضاف أو حذف حركة، والقيمة القديمة والجديدة، عشان أي تصحيح يفضل متتبَّع.</p>${wrapT(["الوقت","المستخدم","العملية","الموظف","قبل","بعد"],logRows||'<tr><td colspan="6" class="small">لسه مفيش تعديلات على الحركات.</td></tr>')}</div>`}
+async function puSave(pid){const d=$("pd_"+pid).value,t=$("pt_"+pid).value,s=$("ps_"+pid).value,v=$("pv_"+pid)?$("pv_"+pid).value:undefined;
+ if(!t)return M("pumsg",false,"اكتب الوقت الأول");
+ try{const r=await api("/api/punches/save",{pid,date:d,time:t,source:s,verify:v});await drawPUDay();M("pumsg",true,r.message)}catch(e){M("pumsg",false,e.message)}}
+async function puDel(pid){if(!confirm("حذف الحركة دي نهائي؟ التقارير هتتحسب من غيرها."))return;
+ try{const r=await api("/api/punches/delete",{pid});await drawPUDay();M("pumsg",true,r.message)}catch(e){M("pumsg",false,e.message)}}
+async function puAdd(){if(!PU_UID)return M("pumsg",false,"اختار الموظف الأول من القائمة فوق");
+ const d=$("ad").value,t=$("at").value;if(!d)return M("pumsg",false,"اختار التاريخ");if(!t)return M("pumsg",false,"اكتب الوقت");
+ try{const r=await api("/api/punches/add",{user_id:PU_UID,date:d,time:t,io:$("aio").value,device_id:+$("adev").value,verify:$("aver")?$("aver").value:undefined});
+  PU_DATE=d;const pd=$("pud");if(pd)pd.value=d;
+  await drawPUDay();M("pumsg",true,r.message);$("at").value=nowHM()}catch(e){M("pumsg",false,e.message)}}
+async function puReport(){go.args=["daily"];await go("rep");const rd=$("rd");if(rd){rd.value=PU_DATE;runRep()}}
+// ================= login / users
+let ME=null;
+let TPLQ="";
+let AUTHST={};
+function authCard(mode,msg){const setup=mode=="setup";const el=$("auth");if(!el)return;
+ el.classList.remove("hide");
+ el.innerHTML=`<div class="authcard"><h2>${setup?"إعداد أول مرة":"تسجيل الدخول"}</h2>
+ <p>${setup?"مفيش كلمة مرور افتراضية. اختار كلمة مرور لحساب المدير (admin) واكتبها مرتين. لو نسيتها بعد كده: اقفل البرنامج وامسح الملف app\\data\\auth.json فيرجع يطلب منك الإعداد من الأول (بيانات البصمات مش بتتمسح).":"ادخل باسم المستخدم وكلمة المرور."}</p>
+ ${setup?"":`<label>اسم المستخدم<input id="au" value="admin" dir="ltr"></label>`}
+ <label>كلمة المرور<input id="ap" type="password" dir="ltr"></label>
+ ${setup?`<label>كلمة المرور مرة تانية<input id="ap2" type="password" dir="ltr"></label>`:""}
+ <button class="b g" onclick="${setup?"doSetup()":"doLogin()"}">${setup?"حفظ وبدء":"دخول"}</button>
+ <div class="authmsg ${msg?"bad":""}" id="amsg">${esc(msg||"")}</div>
+ <div class="authver">الإصدار ${esc(AUTHST.version||"")}${AUTHST.root?` — المجلد: <span dir="ltr">${esc(AUTHST.root)}</span>`:""}</div></div>`;
+ setTimeout(()=>{const e=$("ap");if(e)e.focus()},60)}
+async function doLogin(){const u=$("au")?$("au").value:"admin",p=$("ap").value;try{await api("/api/login",{u,p});location.reload()}catch(e){$("amsg").textContent=e.message;$("amsg").className="authmsg bad"}}
+async function doSetup(){const p1=$("ap").value,p2=$("ap2").value;try{await api("/api/setup",{p1,p2});location.reload()}catch(e){$("amsg").textContent=e.message;$("amsg").className="authmsg bad"}}
+async function doLogout(){try{await api("/api/logout",{})}catch(e){}location.reload()}
+function applyRole(){const adm=!!(ME&&ME.role=="admin");
+ const w=$("who");if(w)w.textContent=ME?((ME.name||ME.u)+" — "+(adm?"مدير":"مستخدم")):"";
+ const ub=$("usersbtn");if(ub)ub.classList.toggle("hide",!adm);
+
+ if(!adm){const keep=MENU.filter(x=>x[0]=="top").map(x=>[x[0],x[1].filter(k=>k[0]=="dash"||k[0]=="rep")]);MENU.length=0;keep.forEach(x=>MENU.push(x))}}
+async function pUsers(){const r=await api("/api/users");const a=await api("/api/audit");
+ const rows=r.users.map(u=>`<tr><td dir="ltr">${esc(u.u)}</td><td class="nm">${esc(u.name||"")}</td>
+ <td><select onchange="setRole('${esc(u.u)}',this.value)" ${u.u=="admin"?"disabled":""}><option value="admin" ${u.role=="admin"?"selected":""}>مدير</option><option value="user" ${u.role=="user"?"selected":""}>مستخدم</option></select></td>
+ <td>${u.disabled?"موقوف":"شغال"}</td>
+ <td style="white-space:nowrap"><button class="b sm o" onclick="setPw('${esc(u.u)}')">كلمة المرور</button> <button class="b sm ${u.disabled?"g":"r"}" onclick="setDisabled('${esc(u.u)}',${u.disabled?0:1})">${u.disabled?"تشغيل":"إيقاف"}</button>${u.u=="admin"?"":` <button class="b sm r" onclick="delUser('${esc(u.u)}')">حذف</button>`}</td></tr>`).join("");
+ $("main").innerHTML=`<div class="box"><h3>المستخدمين والصلاحيات</h3>
+ <p class="small">مدير: كل حاجة (تعديل البصمات والبيانات والإعدادات والمستخدمين). مستخدم: عرض وتقارير وطباعة وتصدير بس، وأي محاولة تعديل من الحساب ده بتترفض من السيرفر نفسه مش من الشاشة بس.</p>
+ <div class="row"><label>اسم المستخدم<input id="nu" dir="ltr" style="width:150px"></label><label>الاسم<input id="nn" style="width:170px"></label><label>كلمة المرور<input id="np" type="password" dir="ltr" style="width:150px"></label><label>الصلاحية<select id="nr"><option value="user">مستخدم (عرض بس)</option><option value="admin">مدير</option></select></label><button class="b g" onclick="addUser()">+ إضافة</button></div>
+ <div id="umsg"></div>${wrapT(["اسم المستخدم","الاسم","الصلاحية","الحالة","إجراءات"],rows)}</div>
+ <div class="box"><h3>سجل التعديلات (آخر ${a.rows.length})</h3><p class="small">مين عدّل إيه وامتى: الدخول والخروج وكل عملية تعديل.</p>
+ ${wrapT(["الوقت","المستخدم","العملية","التفاصيل"],a.rows.map(x=>`<tr><td dir="ltr">${esc(x.ts)}</td><td dir="ltr">${esc(x.user)}</td><td dir="ltr">${esc(x.action)}</td><td class="nm">${esc(x.detail||"")}</td></tr>`).join("")||'<tr><td colspan="4" class="small">لسه مفيش تعديلات.</td></tr>')}</div>`}
+async function addUser(){try{const r=await api("/api/users",{action:"add",u:$("nu").value,name:$("nn").value,pw:$("np").value,role:$("nr").value});M("umsg",true,r.message);setTimeout(pUsers,800)}catch(e){M("umsg",false,e.message)}}
+async function setRole(u,v){try{const r=await api("/api/users",{action:"role",u,role:v});M("umsg",true,r.message);setTimeout(pUsers,800)}catch(e){M("umsg",false,e.message);setTimeout(pUsers,900)}}
+async function setPw(u){const p=prompt("كلمة مرور جديدة للمستخدم "+u+" (4 حروف أو أرقام على الأقل)");if(!p)return;try{const r=await api("/api/users",{action:"pw",u,pw:p});M("umsg",true,r.message)}catch(e){M("umsg",false,e.message)}}
+async function setDisabled(u,d){if(!confirm((d?"إيقاف":"تشغيل")+" المستخدم "+u+"؟"))return;try{const r=await api("/api/users",{action:"disabled",u,disabled:d});M("umsg",true,r.message);setTimeout(pUsers,800)}catch(e){M("umsg",false,e.message)}}
+async function delUser(u){if(!confirm("حذف المستخدم "+u+"؟"))return;try{const r=await api("/api/users",{action:"delete",u});M("umsg",true,r.message);setTimeout(pUsers,800)}catch(e){M("umsg",false,e.message)}}
+// ================= boot
+ (async()=>{let st={};try{st=await api("/api/auth/state")}catch(e){}
+  AUTHST=st||{};
+  if(!st.authed){authCard(st.ready?"login":"setup","");return}
+  ME=st.user;applyRole();
+  loadState().then(()=>{const h=location.hash.slice(1).split("|");const a=h[0].split(":");const pg=a[0]||"dash";
+   if(pg=="rep"){go.args=[a[1],a[2]];go("rep")}else if(pg=="dash"&&a[1]){go.args=[undefined,a[1]];go("dash")}else go(h[0]||"dash")})})();
+</script></body></html>

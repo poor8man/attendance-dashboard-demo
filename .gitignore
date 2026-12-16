@@ -1,0 +1,8 @@
+python/
+app/data/auth.json
+app/data/backups/
+__pycache__/
+*.pyc
+machines-seed.json*
+AttendanceShortcut.log
+!app/data/attendance.db
